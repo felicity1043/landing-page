@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARO Business Operation Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#3182F6;--blue-lt:#EBF3FF;--blue-dk:#0C447C;
+  --red:#F04452;--red-lt:#FFF0F0;--red-dk:#791F1F;
+  --green:#00B257;--green-lt:#EDFAF2;--green-dk:#065530;
+  --amber:#E08000;--amber-lt:#FFF7E6;--amber-dk:#633806;
+  --gray1:#1A1A1A;--gray2:#4E5968;--gray3:#8B95A1;
+  --gray4:#D1D6DB;--gray5:#F2F4F6;--white:#FFFFFF;--bg:#F8F9FA;
+}
+body{font-family:-apple-system,'Pretendard',sans-serif;background:var(--bg);color:var(--gray1);line-height:1.65;font-size:14px}
+.page{max-width:820px;margin:0 auto;padding:2rem 1.25rem 5rem}
+
+/* COVER */
+.cover{background:var(--gray1);border-radius:16px;padding:2.5rem;margin-bottom:2rem}
+.cover-eye{font-size:11px;font-weight:600;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:.5rem}
+.cover-h{font-size:30px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:.4rem}
+.cover-sub{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:1.5rem}
+.cover-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cs{background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.1);border-radius:10px;padding:.7rem .9rem}
+.cs-l{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:3px}
+.cs-v{font-size:16px;font-weight:700;color:#fff}
+.cs-d{font-size:11px;margin-top:2px}
+.dn{color:#FF8080}.dp{color:#80D4A0}.dn0{color:rgba(255,255,255,.4)}
+
+/* SUMMARY TABLE */
+.summary-wrap{background:var(--white);border:.5px solid var(--gray4);border-radius:16px;padding:1.4rem;margin-bottom:2rem}
+.summary-title{font-size:15px;font-weight:700;margin-bottom:1rem}
+.summary-table{width:100%;border-collapse:collapse;font-size:13px}
+.summary-table th{background:var(--gray5);padding:8px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--gray3);border:.5px solid var(--gray4)}
+.summary-table td{padding:9px 10px;border:.5px solid var(--gray4);vertical-align:middle;line-height:1.5}
+.summary-table td strong{font-weight:600;color:var(--gray1)}
+.st-p1{color:var(--red-dk);font-weight:700;font-size:11px;background:var(--red-lt);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.st-p2{color:var(--green-dk);font-weight:700;font-size:11px;background:var(--green-lt);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.st-action{font-size:12px;color:var(--gray2)}
+.st-impact{font-size:12px;font-weight:600}
+.neg{color:var(--red)}.pos{color:var(--green)}.neu{color:var(--gray3)}
+
+/* PRIORITY INTRO */
+.intro{background:var(--white);border:.5px solid var(--gray4);border-radius:16px;padding:1.5rem;margin-bottom:2rem}
+.intro-h{font-size:15px;font-weight:700;margin-bottom:.3rem}
+.intro-sub{font-size:12px;color:var(--gray3);margin-bottom:1rem}
+.fw-box{background:var(--blue-lt);border-radius:10px;padding:.85rem 1rem;margin-bottom:1rem;font-size:13px;color:var(--blue-dk);line-height:1.65}
+.fw-box code{font-family:monospace;font-weight:700;font-size:13.5px}
+.crit-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:.6rem}
+.crit-n{width:20px;height:20px;border-radius:50%;background:var(--blue-lt);color:var(--blue-dk);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.crit-t{font-size:13px;color:var(--gray2);line-height:1.55}
+.crit-t strong{color:var(--gray1)}
+.crit-note{font-size:12px;color:var(--gray3);margin-top:2px;font-style:italic}
+.pm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:1rem}
+.pm-cell{border-radius:10px;padding:.85rem .95rem}
+.pm-r{background:var(--red-lt)}.pm-g{background:var(--green-lt)}
+.pm-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;display:inline-block;margin-bottom:4px}
+.pm-rb{background:var(--red);color:#fff}.pm-gb{background:var(--green);color:#fff}
+.pm-ttl{font-size:12px;font-weight:700;line-height:1.4}.pm-r .pm-ttl{color:var(--red-dk)}.pm-g .pm-ttl{color:var(--green-dk)}
+.pm-sub{font-size:11px;margin-top:3px;opacity:.65;line-height:1.4}.pm-r .pm-sub{color:var(--red-dk)}.pm-g .pm-sub{color:var(--green-dk)}
+.analogy{background:var(--gray5);border-radius:10px;padding:.85rem 1rem;margin-top:1rem;font-size:13px;color:var(--gray2);line-height:1.65;border-left:3px solid var(--gray4)}
+.analogy strong{color:var(--gray1)}
+
+/* ISSUE CARD */
+.ic{background:var(--white);border:.5px solid var(--gray4);border-radius:16px;margin-bottom:2rem;overflow:hidden}
+.ic-head{padding:1.1rem 1.4rem;border-bottom:.5px solid var(--gray4);display:flex;align-items:center;gap:12px}
+.ic-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-red{background:var(--red);color:#fff}.b-green{background:var(--green);color:#fff}
+.ic-ttl{font-size:16px;font-weight:700;color:var(--gray1)}
+.ic-sub{font-size:12px;color:var(--gray3);margin-top:1px}
+
+.story{padding:0}
+.step{border-bottom:.5px solid var(--gray4)}
+.step:last-child{border-bottom:none}
+.step-inner{padding:1.25rem 1.4rem}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.step-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.si-blue{background:var(--blue-lt);color:var(--blue)}
+.si-red{background:var(--red-lt);color:var(--red)}
+.si-green{background:var(--green-lt);color:var(--green)}
+.si-amber{background:var(--amber-lt);color:var(--amber)}
+.step-label{font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--gray3)}
+.step-title{font-size:14px;font-weight:700;color:var(--gray1);margin-top:1px}
+.narr{font-size:13px;color:var(--gray2);line-height:1.7;margin-bottom:.9rem}
+.narr strong{color:var(--gray1);font-weight:600}
+
+.connector{display:flex;align-items:center;gap:8px;padding:.5rem 1.4rem;background:var(--gray5);font-size:12px;color:var(--gray3);font-weight:500;border-top:.5px solid var(--gray4);border-bottom:.5px solid var(--gray4)}
+.conn-arr{font-size:16px;color:var(--gray4)}
+
+.m-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:.9rem}
+.mc{background:var(--gray5);border-radius:10px;padding:.65rem .85rem}
+.mc-l{font-size:11px;color:var(--gray3);margin-bottom:3px}
+.mc-v{font-size:18px;font-weight:700;color:var(--gray1)}
+.mc-d{font-size:11px;margin-top:2px}
+
+.cw{position:relative;width:100%}
+.cl{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:11px;color:var(--gray3)}
+.ld{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+.ld-dash{width:16px;height:2px;border-top:2px dashed var(--gray3);display:inline-block;margin-right:3px;vertical-align:middle}
+
+.hl{border-left:3px solid;padding:.6rem .85rem;border-radius:0 8px 8px 0;font-size:13px;line-height:1.6;margin:.6rem 0}
+.hl-blue{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk)}
+.hl-red{border-color:var(--red);background:var(--red-lt);color:var(--red-dk)}
+.hl-amber{border-color:var(--amber);background:var(--amber-lt);color:var(--amber-dk)}
+.hl-green{border-color:var(--green);background:var(--green-lt);color:var(--green-dk)}
+
+.hypo{border:.5px solid var(--gray4);border-radius:10px;padding:.8rem 1rem;margin-bottom:.55rem}
+.hypo-head{display:flex;align-items:center;gap:8px;margin-bottom:.35rem}
+.ht{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
+.ht-r{background:var(--red-lt);color:var(--red-dk)}
+.ht-a{background:var(--amber-lt);color:var(--amber-dk)}
+.ht-g{background:var(--gray5);color:var(--gray2)}
+.hypo-ttl{font-size:13px;font-weight:600;color:var(--gray1)}
+.hypo-body{font-size:12.5px;color:var(--gray2);line-height:1.55}
+
+.vt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed;margin-bottom:.75rem}
+.vt th{background:var(--gray5);padding:7px 9px;text-align:left;font-size:11px;font-weight:700;color:var(--gray3);border:.5px solid var(--gray4)}
+.vt td{padding:7px 9px;border:.5px solid var(--gray4);color:var(--gray2);vertical-align:top;line-height:1.5}
+.vt td strong{color:var(--gray1);font-weight:600}
+.tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.tr{background:var(--red-lt);color:var(--red-dk)}
+.ta{background:var(--amber-lt);color:var(--amber-dk)}
+.tg{background:var(--gray5);color:var(--gray2)}
+.tbl{background:var(--blue-lt);color:var(--blue-dk)}
+
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.85rem}
+.ab{background:var(--gray5);border-radius:10px;padding:.8rem 1rem}
+.ab-l{font-size:11px;color:var(--gray3);margin-bottom:3px}
+.ab-v{font-size:13px;color:var(--gray1);font-weight:500;line-height:1.5}
+
+.flow{display:flex;align-items:stretch;gap:4px;margin:.6rem 0;flex-wrap:wrap}
+.fi{flex:1;min-width:68px;background:var(--gray5);border-radius:8px;padding:6px 7px;font-size:11px;line-height:1.4;color:var(--gray2);text-align:center}
+.fi strong{display:block;font-size:11.5px;font-weight:700;color:var(--gray1);margin-bottom:1px}
+.fa{font-size:13px;color:var(--gray4);display:flex;align-items:center;padding:0 1px}
+
+.fl{background:var(--blue-lt);border-radius:12px;padding:.9rem 1rem;margin-top:.75rem}
+.fl-t{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--blue-dk);margin-bottom:.55rem}
+.fl-row{display:flex;align-items:center;overflow-x:auto;gap:0}
+.fl-item{flex:1;min-width:76px;background:var(--white);border-radius:7px;padding:5px 7px;font-size:11px;line-height:1.4;text-align:center;color:var(--blue-dk);font-weight:500;border:.5px solid rgba(49,130,246,.2)}
+.fl-arr{font-size:11px;color:var(--blue);padding:0 4px;flex-shrink:0}
+
+.andon{border:.5px solid #FFC1C1;background:var(--red-lt);border-left:3px solid var(--red);border-radius:0 10px 10px 0;padding:.75rem 1rem;margin-top:.65rem}
+.andon-l{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--red);margin-bottom:2px}
+.andon-b{font-size:12.5px;color:var(--red-dk);line-height:1.55}
+
+.om{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.85rem}
+.om-cell{background:var(--green-lt);border-radius:10px;padding:.75rem 1rem}
+.om-l{font-size:11px;color:var(--green-dk);opacity:.65;margin-bottom:3px}
+.om-v{font-size:16px;font-weight:700;color:var(--green-dk)}
+
+.divider{border:none;border-top:.5px solid var(--gray4);margin:.85rem 0}
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gray3);margin-bottom:.6rem}
+
+@media(max-width:580px){
+  .cover-stats,.pm,.ag,.om{grid-template-columns:1fr 1fr}
+  .fl-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-eye">DARO · Business Operation Review</div>
+  <div class="cover-h">60일 광고 수익화 분석</div>
+  <div class="cover-sub">Sep 1 — Oct 30, 2025 &nbsp;·&nbsp; AlarmPro / PuzzleQuest / NewsBrief &nbsp;·&nbsp; 작성자 : 이호정</div>
+  <div class="cover-stats">
+    <div class="cs"><div class="cs-l">60일 합계</div><div class="cs-v">$3.96M</div><div class="cs-d dn0">Sep $2.03M / Oct $1.94M</div></div>
+    <div class="cs"><div class="cs-l">Sep 일평균</div><div class="cs-v">$67,521</div><div class="cs-d dn0">기준선</div></div>
+    <div class="cs"><div class="cs-l">Oct 18~ 일평균</div><div class="cs-v">$62,280</div><div class="cs-d dn">Sep 대비 -7.8%</div></div>
+    <div class="cs"><div class="cs-l">Oct 27~30 일평균</div><div class="cs-v">$62,233</div><div class="cs-d dn">Sep 대비 -7.8%</div></div>
+  </div>
+</div>
+
+<!-- SUMMARY TABLE -->
+<div class="summary-wrap">
+  <div class="summary-title">분석 결과 요약</div>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th style="width:8%">순위</th>
+        <th style="width:22%">이슈 / 기회</th>
+        <th style="width:22%">핵심 데이터 근거</th>
+        <th style="width:22%">제안 액션</th>
+        <th style="width:14%">예상 임팩트</th>
+        <th style="width:12%">안돈 기준</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:center"><span class="st-p1">P1</span></td>
+        <td><strong>AlarmPro Beta eCPM 급락</strong><br><span style="font-size:11px;color:var(--gray3)">Interstitial 포맷</span></td>
+        <td><span class="neg">Sep $10.51 → Oct W9 $6.29</span><br><span style="font-size:11px;color:var(--gray3)">-40% · Alpha는 $8 안정</span></td>
+        <td class="st-action">Beta Floor $8.00 A/B<br>트래픽 50% · 2주</td>
+        <td class="st-impact pos">eCPM 하락 방어<br><span style="font-size:11px">월 ~$24K 손실 축소 기대</span></td>
+        <td style="font-size:11px;color:var(--gray2)">Fill Rate &lt;80% → 롤백</td>
+      </tr>
+      <tr>
+        <td style="text-align:center"><span class="st-p1">P1</span></td>
+        <td><strong>PuzzleQuest Imp/DAU 하락</strong><br><span style="font-size:11px;color:var(--gray3)">DAU와 매출 디커플링</span></td>
+        <td><span class="neg">Imp/DAU 5.99 → 5.07</span><br><span style="font-size:11px;color:var(--gray3)">-15.4% · DAU는 +3%</span></td>
+        <td class="st-action">원인 파악 후 로직 수정<br>신규 코호트 분리 UX</td>
+        <td class="st-impact pos">Imp/DAU 정상화<br><span style="font-size:11px">일 $1.5~2K 매출 개선 기대</span></td>
+        <td style="font-size:11px;color:var(--gray2)">D1 Retention -3%p → 셧다운</td>
+      </tr>
+      <tr>
+        <td style="text-align:center"><span class="st-p2">P2</span></td>
+        <td><strong>AlarmPro Native Zeta 확대</strong><br><span style="font-size:11px;color:var(--gray3)">NewsBrief → AlarmPro+PQ</span></td>
+        <td><span class="pos">Zeta eCPM $12.46</span><br><span style="font-size:11px;color:var(--gray3)">Alpha 대비 3.1× 프리미엄</span></td>
+        <td class="st-action">AlarmPro 20% Pilot 4주<br>Zeta AM 계약 협의</td>
+        <td class="st-impact pos">신규 매출 추가<br><span style="font-size:11px">Pilot 월 ~$23K 추가 기대</span></td>
+        <td style="font-size:11px;color:var(--gray2)">카니발라이제이션 → 차단</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 액션 임팩트 요약 -->
+  <div style="margin-top:1.1rem;padding-top:1rem;border-top:.5px solid var(--gray4)">
+    <div style="font-size:11px;font-weight:700;color:var(--gray3);letter-spacing:.06em;margin-bottom:.65rem">액션 시행 시 예상 임팩트 요약</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+
+      <div style="background:var(--red-lt);border-radius:10px;padding:.75rem .9rem;border-top:3px solid var(--red)">
+        <div style="font-size:10px;font-weight:700;color:var(--red-dk);margin-bottom:4px">P1 · AlarmPro</div>
+        <div style="font-size:11px;color:var(--gray2);margin-bottom:6px">Beta eCPM $6.29 → $8.50 복구 시</div>
+        <div style="font-size:18px;font-weight:700;color:var(--red-dk)">월 +$24K</div>
+        <div style="font-size:11px;color:var(--gray3);margin-top:3px">손실 축소 기대</div>
+      </div>
+
+      <div style="background:var(--red-lt);border-radius:10px;padding:.75rem .9rem;border-top:3px solid var(--red)">
+        <div style="font-size:10px;font-weight:700;color:var(--red-dk);margin-bottom:4px">P1 · PuzzleQuest</div>
+        <div style="font-size:11px;color:var(--gray2);margin-bottom:6px">Imp/DAU 5.07 → 5.8 정상화 시</div>
+        <div style="font-size:18px;font-weight:700;color:var(--red-dk)">일 +$1.5~2K</div>
+        <div style="font-size:11px;color:var(--gray3);margin-top:3px">매출 개선 기대</div>
+      </div>
+
+      <div style="background:var(--green-lt);border-radius:10px;padding:.75rem .9rem;border-top:3px solid var(--green)">
+        <div style="font-size:10px;font-weight:700;color:var(--green-dk);margin-bottom:4px">P2 · Pilot 20%</div>
+        <div style="font-size:11px;color:var(--gray2);margin-bottom:6px">AlarmPro Native Zeta 20% 노출 시</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green-dk)">월 +$23K</div>
+        <div style="font-size:11px;color:var(--gray3);margin-top:3px">신규 매출 추가 기대</div>
+      </div>
+
+      <div style="background:var(--blue-lt);border-radius:10px;padding:.75rem .9rem;border-top:3px solid var(--blue)">
+        <div style="font-size:10px;font-weight:700;color:var(--blue-dk);margin-bottom:4px">P1+P2 병렬 합산</div>
+        <div style="font-size:11px;color:var(--gray2);margin-bottom:6px">전체 액션 동시 시행 시</div>
+        <div style="font-size:18px;font-weight:700;color:var(--blue-dk)">월 +$50K~</div>
+        <div style="font-size:11px;color:var(--gray3);margin-top:3px">방어 + 신규 합산</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- PRIORITY INTRO -->
+<div class="intro">
+  <div class="intro-h">분석 방향</div>
+  <div class="intro-sub">이슈를 정의하기 전에, 어떤 렌즈로 데이터를 바라볼지부터 말씀드립니다</div>
+
+  <div class="fw-box">
+    <strong>분석 프레임: <code>Revenue = DAU × Imp/DAU × eCPM / 1000</code></strong><br>
+    광고 수익을 이 세 변수로 분해하면, "매출이 빠졌다"는 현상을 DAU 문제인지, 노출 로직 문제인지, 단가 문제인지 구분할 수 있습니다. 전체 추이 → 앱별 → 포맷별 → 디맨드별로 레이어를 내려가며 원인을 파악했습니다.
+  </div>
+
+  <div class="sec-lbl">우선순위 기준</div>
+  <div class="crit-row">
+    <div class="crit-n">1</div>
+    <div class="crit-t">
+      <strong>지금 이 순간도 손실이 발생 중인가</strong> — 시간이 갈수록 피해가 쌓이는 이슈를 먼저 봅니다.
+      <div class="crit-note">AlarmPro Beta eCPM은 매주 $0.9씩 선형으로 하락 중. 하루 늦을수록 기회손실이 누적됩니다.</div>
+    </div>
+  </div>
+  <div class="crit-row">
+    <div class="crit-n">2</div>
+    <div class="crit-t">
+      <strong>액션의 영향 범위가 좁은가</strong> — 영향 범위가 좁을수록 롤백이 쉽고 리스크가 낮습니다.
+      <div class="crit-note">Beta eCPM 이슈는 AlarmPro Interstitial의 Beta 디맨드 단 하나. Floor Price 하나로 방어 가능.</div>
+    </div>
+  </div>
+  <div class="crit-row">
+    <div class="crit-n">3</div>
+    <div class="crit-t">
+      <strong>데이터만으로 검증이 가능한가</strong> — 추가 개발 없이 대시보드·파트너사 AM 문의로 확인 가능한 가설을 먼저 검증합니다.
+      <div class="crit-note">가설 검증 속도가 곧 액션 속도. 검증이 오래 걸리는 이슈는 병렬 진행합니다.</div>
+    </div>
+  </div>
+  <div class="crit-row">
+    <div class="crit-n">4</div>
+    <div class="crit-t">
+      <strong>이슈 방어와 기회 확대는 병렬로 진행</strong> — P1 이슈 대응과 P2 Pilot은 동시에 진행합니다. 이슈에서 빠지는 매출을 기회 확대로 일부 make-up할 수 있기 때문입니다.
+      <div class="crit-note">Beta eCPM 방어·Imp/DAU 회복(P1)과 AlarmPro Native Pilot(P2)은 담당 리소스가 겹치지 않아 병렬 실행이 가능합니다.</div>
+    </div>
+  </div>
+
+
+  <div class="pm">
+    <div class="pm-cell pm-r"><span class="pm-badge pm-rb">P1</span><div class="pm-ttl">AlarmPro Beta eCPM 급락</div><div class="pm-sub">매일 손실 발생 중<br>Floor 하나로 즉시 방어 가능</div></div>
+    <div class="pm-cell pm-r"><span class="pm-badge pm-rb">P1</span><div class="pm-ttl">PuzzleQuest Imp/DAU 하락</div><div class="pm-sub">DAU 성장 효과 상쇄 중<br>원인 파악 후 즉시 수정</div></div>
+    <div class="pm-cell pm-g"><span class="pm-badge pm-gb">P2</span><div class="pm-ttl">AlarmPro Native Zeta 확대</div><div class="pm-sub">Pilot 월 ~$23K 추가 기대<br>P1과 병렬 진행</div></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════
+     이슈 #1
+═══════════════════════════════ -->
+<div class="ic">
+  <div class="ic-head">
+    <span class="ic-badge b-red">P1 · 이슈 #1</span>
+    <div>
+      <div class="ic-ttl">AlarmPro Interstitial — Beta eCPM 선형 붕괴</div>
+      <div class="ic-sub">Sep $10.51 안정 → Oct W9 $6.29 · -40% · Oct 누적 기회손실 $40K</div>
+    </div>
+  </div>
+  <div class="story">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-blue">📊</div>
+          <div><div class="step-label">발견 1 — 전체 매출 추이</div><div class="step-title">Oct 18부터 일매출이 꺾이기 시작했다</div></div>
+        </div>
+        <p class="narr">60일 전체 매출을 펼쳐보니 Sep 일평균 <strong>$67,521</strong> 수준이 Oct 1~17도 유사하게 유지되다가 <strong>Oct 18부터 뚜렷이 하락</strong>합니다. Oct 18~ 평균 <strong>$62,280</strong>으로 Sep 대비 -7.8%. 만약 계절성(광고주 예산 소진)이라면 Oct 전체가 균등하게 낮아야 하는데, 특정 시점부터 꺾인다는 게 구조적 이슈의 신호였습니다. Revenue 공식 세 변수를 앱·포맷·디맨드 단위로 내려가며 원인을 찾기 시작했습니다.</p>
+        <div class="m-row">
+          <div class="mc"><div class="mc-l">Sep 일평균</div><div class="mc-v">$67,521</div><div class="mc-d neu">기준선</div></div>
+          <div class="mc"><div class="mc-l">Oct 1~17 일평균</div><div class="mc-v">$66,420</div><div class="mc-d neg">-1.6% vs Sep</div></div>
+          <div class="mc"><div class="mc-l">Oct 18~ 일평균</div><div class="mc-v neg">$62,280</div><div class="mc-d neg">-7.8% vs Sep</div></div>
+          <div class="mc"><div class="mc-l">Oct 27~30 일평균</div><div class="mc-v neg">$62,233</div><div class="mc-d neg">-7.8% vs Sep</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:var(--blue)"></span>일매출</span>
+          <span><span class="ld-dash"></span>Oct 18 변곡점</span>
+        </div>
+        <div class="cw" style="height:155px"><canvas id="c-rev-total"></canvas></div>
+        <div class="hl hl-amber">Oct 전반은 Sep 수준 유지 — Oct 18 이후부터 꺾임. 특정 날짜 이후 구조적 원인 발생. Revenue 변수 분해로 진입.</div>
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> 어떤 앱이 문제인지 앱별 ARPDAU를 비교했습니다</div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-red">🔍</div>
+          <div><div class="step-label">발견 2 — 앱별 ARPDAU 비교</div><div class="step-title">AlarmPro는 DAU 최대인데 ARPDAU가 PuzzleQuest의 절반 수준이다</div></div>
+        </div>
+        <p class="narr">앱별 DAU와 ARPDAU를 교차 비교했습니다. <strong>AlarmPro</strong>는 DAU ~780K로 세 앱 중 압도적으로 크지만, ARPDAU는 <strong>$0.039</strong>로 PuzzleQuest($0.073)의 절반 수준입니다. DAU 볼륨이 2.4배인데 ARPDAU는 절반 — DAU당 수익 효율이 현저히 낮은 구조입니다. 이 격차의 원인이 무엇인지 AlarmPro 내부를 포맷·디맨드 단위로 세분화해서 들여다봤습니다.<br><br>한편 <strong>PuzzleQuest</strong>는 ARPDAU $0.073으로 세 앱 중 가장 높습니다 — 유저 1명당 수익 효율이 제일 좋은 앱입니다. 그런데 바로 이 PuzzleQuest에서 DAU가 늘었음에도 매출이 역행하는 이슈 #2가 발생했습니다. ARPDAU가 높다는 건 기존 유저들은 광고를 잘 보고 있다는 뜻인데, 매출이 떨어졌다는 건 <strong>새로 유입된 유저들이 기존 유저만큼 광고를 보지 않고 있다</strong>는 신호입니다.</p>
+        <div class="m-row">
+          <div class="mc"><div class="mc-l">PuzzleQuest ARPDAU</div><div class="mc-v pos">$0.073</div><div class="mc-d pos">DAU 기준 최고 효율</div></div>
+          <div class="mc"><div class="mc-l">AlarmPro ARPDAU</div><div class="mc-v neg">$0.039</div><div class="mc-d neg">PQ 대비 절반 수준</div></div>
+          <div class="mc"><div class="mc-l">NewsBrief ARPDAU</div><div class="mc-v">$0.029</div><div class="mc-d neu">뉴스 앱 특성 고려</div></div>
+          <div class="mc"><div class="mc-l">AlarmPro DAU</div><div class="mc-v">780K</div><div class="mc-d neu">3앱 중 최대</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:rgba(53,130,246,.5)"></span>DAU (천명, 좌축)</span>
+          <span><span class="ld" style="background:var(--red)"></span>ARPDAU (우축)</span>
+        </div>
+        <div class="cw" style="height:155px"><canvas id="c-arpdau"></canvas></div>
+        <div class="hl hl-red">DAU 최대 앱이 ARPDAU는 PQ 절반 — AlarmPro 내 포맷·디맨드별 eCPM 이상 확인으로 진입.</div>
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> AlarmPro 포맷·디맨드별 eCPM을 분해했습니다</div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-red">⚠️</div>
+          <div><div class="step-label">발견 3 — 디맨드별 eCPM 이상</div><div class="step-title">Interstitial에서 Beta eCPM만 Oct W6부터 주당 $0.9씩 선형으로 무너지고 있다</div></div>
+        </div>
+        <p class="narr">AlarmPro Interstitial 포맷을 디맨드별로 분해하니, <strong>Beta demand의 eCPM만 Oct 6주차(10/6~)부터 매주 ~$0.9씩 일정하게 하락</strong>하는 패턴이 보였습니다. Sep W1~W4는 $10.51로 안정적이었는데 Oct W9에는 $6.29까지 내려왔습니다. Alpha와 Gamma는 <strong>동일한 지면</strong>에서 $7.9~$8.1을 유지 중 — 지면 자체의 품질 문제가 아니라 <strong>Beta 파트너사 측의 변화</strong>로 보입니다. Beta는 AlarmPro Interstitial 내 비중 30.2%, 일 impression ~580K로 영향이 큽니다.</p>
+
+        <!-- 차트 1: 5개 디맨드 전체 일별 라인 -->
+        <div style="background:var(--white);border:.5px solid var(--gray4);border-radius:12px;padding:1rem;margin-bottom:.85rem">
+          <div style="font-size:13px;font-weight:600;color:var(--gray1);margin-bottom:.6rem">AlarmPro Interstitial 포맷 — 디맨드별 eCPM 일별 추이</div>
+          <div class="cl" style="margin-bottom:8px">
+            <span><span class="ld" style="background:#4285F4;border-radius:50%"></span>Beta</span>
+            <span><span class="ld" style="background:#FF6D00;border-radius:50%"></span>Alpha</span>
+            <span><span class="ld" style="background:#9C27B0;border-radius:50%"></span>Gamma</span>
+            <span><span class="ld" style="background:#8BC34A;border-radius:50%"></span>Delta</span>
+            <span><span class="ld" style="background:#00BCD4;border-radius:50%"></span>Epsilon</span>
+          </div>
+          <div class="cw" style="height:220px"><canvas id="c-all-demands"></canvas></div>
+          <div style="font-size:11px;color:var(--gray3);margin-top:6px;text-align:center">Sep 1일 — Oct 30일 &nbsp;·&nbsp; eCPM = revenue / impressions × 1000</div>
+        </div>
+
+        <div style="background:#FFF8E6;border:.5px solid #FABB00;border-radius:10px;padding:.75rem 1rem;margin-bottom:.85rem;display:flex;align-items:flex-start;gap:10px">
+          <span style="font-size:18px;flex-shrink:0">👆</span>
+          <div style="font-size:13px;color:#5C4200;line-height:1.65">
+            <strong>차트에서 바로 보이는 것</strong> — Alpha·Gamma·Delta·Epsilon은 60일 내내 각자의 레벨에서 수평을 유지합니다. Beta만 Oct 초부터 혼자 우하향하고 있습니다. 지면 문제라면 전체가 함께 떨어져야 합니다.
+          </div>
+        </div>
+
+        <!-- 차트 2: 주별 Bar — 하락 속도 강조 -->
+        <div style="font-size:12px;font-weight:600;color:var(--gray2);margin-bottom:6px">주별 평균으로 압축 — 하락 속도와 Alpha 갭이 더 명확합니다</div>
+        <div class="m-row">
+          <div class="mc"><div class="mc-l">Beta Sep 평균 eCPM</div><div class="mc-v">$10.51</div><div class="mc-d neu">4주 안정 유지</div></div>
+          <div class="mc"><div class="mc-l">Beta Oct W9 eCPM</div><div class="mc-v neg">$6.29</div><div class="mc-d neg">-40.2% vs Sep</div></div>
+          <div class="mc"><div class="mc-l">Alpha eCPM (벤치마크)</div><div class="mc-v">$7.99</div><div class="mc-d neu">60일 내내 안정</div></div>
+          <div class="mc"><div class="mc-l">Oct 기회손실 누적</div><div class="mc-v neg">$40K</div><div class="mc-d neg">Sep 수준 유지 시 대비</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:var(--red)"></span>Beta eCPM (W6~ 강조)</span>
+          <span><span class="ld-dash"></span>Alpha eCPM (벤치마크)</span>
+        </div>
+        <div class="cw" style="height:165px"><canvas id="c-beta-w"></canvas></div>
+        <div class="hl hl-red">Alpha·Gamma는 같은 지면에서 안정 → 지면 품질 문제 기각. Beta 파트너사의 입찰 전략 변화가 원인일 가능성이 높습니다.</div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q2 · 경쟁 가설</div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-r">H1 유력</span><span class="hypo-ttl">Beta 파트너사 입찰 알고리즘 변경</span></div>
+          <div class="hypo-body">주당 $0.9씩 <em>선형</em> 하락 — 예산 소진이라면 불규칙하게 급락해야 함. 알고리즘 변경 특유의 점진적 하향 패턴. Alpha·Gamma 동일 지면 안정이 지면 문제를 기각시킴.</div>
+        </div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-a">H2</span><span class="hypo-ttl">Q4 캠페인 예산 조기 소진 → 저단가 잔여 예산 투입</span></div>
+          <div class="hypo-body">Oct 초 대형 캠페인 소진 후 하우스 광고·저단가 fill로 교체. 점진 하락 패턴과 일치하나, Alpha·Gamma도 같은 Q4 영향권인데 멀쩡한 점이 설명력을 약화시킴.</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q3 · 검증 방법</div>
+        <div style="overflow-x:auto">
+        <table class="vt">
+          <thead><tr><th style="width:11%">가설</th><th style="width:28%">검증 방법</th><th style="width:36%">요청 데이터 / 질문</th><th style="width:25%">판단 기준</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tr">H1</span></td><td><strong>Beta 파트너사 AM 문의</strong><br>직접 확인 요청</td><td>"Oct W6 기준 입찰 알고리즘·캠페인 변경 이력이 있는가? 당사 Interstitial bid density & avg bid price 주별 추이 공유 요청"</td><td>알고리즘 변경 이력 확인 → H1 확정</td></tr>
+            <tr><td><span class="tag tr">H1</span></td><td><strong>Alpha/Gamma Win Rate 교차 분석</strong><br>당일 실행 가능</td><td>Oct W6~ Alpha·Gamma의 AlarmPro Interstitial Win Rate·Impression 수 추이 확인</td><td>Alpha/Gamma Win Rate↑ = Beta 이탈 후 대체 중</td></tr>
+            <tr><td><span class="tag ta">H2</span></td><td><strong>업계 Q4 eCPM 벤치마크</strong></td><td>Appodeal 등 업계 eCPM 벤치마크 리포트에서 Q4 유틸리티 앱 Interstitial eCPM 업계 추이 확인</td><td>업계 전반 하락 확인 시 H2 설명력 증가</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> 가설 검증 결과를 바탕으로 한 운영 액션</div>
+
+    <!-- STEP 4 ACTION -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-green">✅</div>
+          <div><div class="step-label">Q4 · 운영 액션</div><div class="step-title">Beta Floor Price A/B 테스트로 eCPM 하한 방어</div></div>
+        </div>
+        <div class="ag">
+          <div class="ab"><div class="ab-l">핵심 액션</div><div class="ab-v">Beta Floor Price $8.00 설정<br><span style="font-size:12px;color:var(--gray3)">트래픽 50% / 2주 운영</span></div></div>
+          <div class="ab"><div class="ab-l">예상 임팩트</div><div class="ab-v">eCPM $8.50 복구 시 월 ~$24K 회수<br><span style="font-size:12px;color:var(--gray3)">580K imp/day × $2.21 차이</span></div></div>
+          <div class="ab"><div class="ab-l">성공 기준</div><div class="ab-v">eCPM ≥ $8.50<br>Fill Rate ≥ 80% 유지</div></div>
+          <div class="ab"><div class="ab-l">주요 리스크</div><div class="ab-v">Beta 입찰 포기 → Fill 공백<br><span style="font-size:12px;color:var(--gray3)">Alpha/Gamma가 대체 못할 경우 단기 하락</span></div></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:5px">실행 흐름</div>
+        <div class="flow">
+          <div class="fi"><strong>Beta AM 문의</strong>원인 파악</div><div class="fa">→</div>
+          <div class="fi"><strong>Floor $8.00</strong>50% 트래픽</div><div class="fa">→</div>
+          <div class="fi"><strong>48h 모니터링</strong>Fill Rate 체크</div><div class="fa">→</div>
+          <div class="fi"><strong>2주 결과</strong>eCPM 비교</div><div class="fa">→</div>
+          <div class="fi"><strong>전체 적용</strong>or 롤백</div>
+        </div>
+        <div class="fl">
+          <div class="fl-t">피드백 루프</div>
+          <div class="fl-row">
+            <div class="fl-item">실시간 eCPM<br>모니터링</div><div class="fl-arr">→</div>
+            <div class="fl-item">저단가 Beta<br>Floor 제어</div><div class="fl-arr">→</div>
+            <div class="fl-item">Alpha/Gamma<br>고단가 입찰↑</div><div class="fl-arr">→</div>
+            <div class="fl-item">전체 eCPM↑<br>협상력 강화</div><div class="fl-arr">→</div>
+            <div class="fl-item">Beta 재협상<br>단가 회복</div>
+          </div>
+        </div>
+        <div class="andon">
+          <div class="andon-l">안돈 (Andon) 기준점</div>
+          <div class="andon-b">Floor 설정 48시간 내 Fill Rate 80% 미만 급락 → 즉시 기존 로직 롤백.<br>차선책: Floor 철회 후 Beta 협상 레버리지를 "인벤토리 할당 축소"로 전환. Alpha·Gamma 우선 입찰 비중 확대 병행.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════
+     이슈 #2
+═══════════════════════════════ -->
+<div class="ic">
+  <div class="ic-head">
+    <span class="ic-badge b-red">P1 · 이슈 #2</span>
+    <div>
+      <div class="ic-ttl">PuzzleQuest — DAU 성장에도 매출 역행 (Decoupling)</div>
+      <div class="ic-sub">DAU +3% 증가 중 Imp/DAU Sep 5.99 → Oct 후반 5.07 (-15.4%)</div>
+    </div>
+  </div>
+  <div class="story">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-blue">📊</div>
+          <div><div class="step-label">발견 1 — DAU와 매출의 디커플링</div><div class="step-title">DAU는 올라가는데 Revenue는 반대로 내려가고 있다</div></div>
+        </div>
+        <p class="narr">PuzzleQuest DAU와 일매출을 같이 올려놓고 봤을 때 <strong>명확한 디커플링</strong>이 보였습니다. Sep → Oct에 DAU는 319K → 329K로 <strong>+3.0% 증가</strong>했는데, 일매출은 $22,493 → $21,628으로 <strong>-3.8% 감소</strong>. DAU가 올라가면 매출도 함께 올라가야 정상인데, 두 지표가 서로 다른 방향으로 움직이고 있습니다. Revenue = DAU × Imp/DAU × eCPM에서 DAU가 올랐으니 <strong>나머지 변수 중 하나가 떨어졌다</strong>는 뜻입니다.</p>
+        <div class="m-row">
+          <div class="mc"><div class="mc-l">Sep → Oct DAU 변화</div><div class="mc-v pos">+3.0%</div><div class="mc-d pos">319K → 329K</div></div>
+          <div class="mc"><div class="mc-l">Sep → Oct 일매출 변화</div><div class="mc-v neg">-3.8%</div><div class="mc-d neg">DAU와 역행</div></div>
+          <div class="mc"><div class="mc-l">Sep 일매출 평균</div><div class="mc-v">$22,493</div><div class="mc-d neu">기준선</div></div>
+          <div class="mc"><div class="mc-l">Oct 일매출 평균</div><div class="mc-v neg">$21,628</div><div class="mc-d neg">-$865/일</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:rgba(53,130,246,.45)"></span>DAU (천명, 좌축)</span>
+          <span><span class="ld" style="background:var(--red)"></span>일매출 / $K (우축)</span>
+        </div>
+        <div class="cw" style="height:160px"><canvas id="c-pq-decouple"></canvas></div>
+        <div class="hl hl-amber">DAU↑ Revenue↓ → Revenue = DAU × <strong>Imp/DAU</strong> × eCPM에서 Imp/DAU 또는 eCPM이 하락. eCPM은 Sep/Oct 유사 → <strong>Imp/DAU</strong> 집중 분석.</div>
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> eCPM은 안정적이므로 인당 광고 노출 수(Imp/DAU)를 확인했습니다</div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-red">⚠️</div>
+          <div><div class="step-label">발견 2 — Imp/DAU 추이</div><div class="step-title">인당 광고 노출 수가 Sep 5.99에서 Oct 후반 5.07로 점진 하락 중이다</div></div>
+        </div>
+        <p class="narr">Imp/DAU 시계열을 보니 <strong>Sep 평균 5.99에서 Oct 후반 2주 평균 5.07</strong>로 -15.4% 하락했습니다. 중요한 점은 하락이 어느 한 시점에 급락한 것이 아니라 <strong>점진적으로 이루어지고 있다</strong>는 것입니다. 이는 특정 사건 하나보다는 구조적 원인 — 예를 들어 광고 노출 로직의 변화 또는 광고를 적게 보는 유저 유입 증가 — 이 작동하고 있음을 시사합니다. DAU가 늘어나는 동안 유저 1명당 광고를 보는 횟수가 줄고 있었던 겁니다.</p>
+        <div class="m-row">
+          <div class="mc"><div class="mc-l">Sep 평균 Imp/DAU</div><div class="mc-v">5.99회</div><div class="mc-d neu">기준선</div></div>
+          <div class="mc"><div class="mc-l">Oct 전체 평균</div><div class="mc-v neg">5.53회</div><div class="mc-d neg">-7.7% vs Sep</div></div>
+          <div class="mc"><div class="mc-l">Oct 후반 2주 평균</div><div class="mc-v neg">5.07회</div><div class="mc-d neg">-15.4% vs Sep</div></div>
+          <div class="mc"><div class="mc-l">카테고리 하한 기준</div><div class="mc-v">5.5회</div><div class="mc-d neg">현재 하한 이탈 중</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:rgba(53,130,246,.4)"></span>DAU (천명, 좌축)</span>
+          <span><span class="ld" style="background:var(--red)"></span>Imp/DAU (우축)</span>
+        </div>
+        <div class="cw" style="height:175px"><canvas id="c-pq-ipdau"></canvas></div>
+        <div class="hl hl-red">광고를 실제로 접하지 않는 유저 비중이 늘고 있다는 신호. 신규 유입 코호트(D0~D3)를 분리 분석해 미접촉 유저 그룹이 얼마나 되는지 확인이 필요합니다.</div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q2 · 경쟁 가설</div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-r">H1 유력</span><span class="hypo-ttl">광고 노출 로직 또는 Request 과정에서 누락 발생</span></div>
+          <div class="hypo-body">Imp/DAU가 점진적으로 하락 — 어떤 조건의 세션에서 광고 트리거가 의도대로 작동하지 않을 가능성. 버전별 Ad Request/Session 비율을 대조하면 확인 가능.</div>
+        </div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-a">H2</span><span class="hypo-ttl">신규 유저 비중 증가 → 광고 노출 적은 코호트(D0~D3)가 평균 Imp/DAU를 희석</span></div>
+          <div class="hypo-body">Oct DAU 증가는 곧 신규 유저 유입을 의미한다. 문제는 이 신규 유저들이 앱 사용 패턴이 아직 짧아 세션 시간이 Interstitial 트리거 조건을 못 채우는 경우가 많다는 것. 이 그룹의 DAU 내 비중이 커지면 기존 유저 Imp/DAU는 그대로여도 <strong>전체 평균이 낮아진다</strong>. H1(로직 누락)과 동시에 발생 가능 — 둘 다 검증 필요.</div>
+        </div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-g">H3</span><span class="hypo-ttl">단시간 세션 증가 → Interstitial 트리거 미발동</span></div>
+          <div class="hypo-body">Interstitial이 세션 시간 기준 트리거라면, 짧은 세션 비중 증가 시 조건 미충족 빈도 상승. 세션 길이 분포 로그 확인 필요.</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q3 · 검증 방법</div>
+        <div style="overflow-x:auto">
+        <table class="vt">
+          <thead><tr><th style="width:11%">가설</th><th style="width:28%">검증 방법</th><th style="width:36%">요청 데이터 / 질문</th><th style="width:25%">판단 기준</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tr">H1</span></td><td><strong>버전별 Ad Request/Session 비율 대조</strong><br>내부 개발 로그</td><td>"버전 구간별 광고 Request 건수 ÷ Session 수 비율. 특정 구간에서만 낮아지는 패턴이 있는가?"</td><td>특정 버전 구간만 비율 하락 → H1 확정, 로직 수정 요청</td></tr>
+            <tr><td><span class="tag ta">H2</span></td><td><strong>코호트별 Imp/DAU 분리 집계</strong></td><td>신규(D0~D3) vs 기존(D7+) 그룹 각각의 일별 Imp/DAU 추이 비교</td><td>기존 유저 Imp/DAU 정상 = H2 확정. 둘 다 하락 = H1 확정</td></tr>
+            <tr><td><span class="tag tg">H3</span></td><td><strong>세션 길이 분포 변화 분석</strong></td><td>Sep vs Oct 세션 시간 히스토그램. Interstitial 트리거 임계(예: 3분) 미만 세션 비중 변화</td><td>짧은 세션 비중 증가 확인 시 H3 보조 확정</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> 가설 검증 결과를 바탕으로 한 운영 액션</div>
+
+    <!-- STEP 3 ACTION -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-green">✅</div>
+          <div><div class="step-label">Q4 · 운영 액션</div><div class="step-title">로직 수정 + 신규 유저 코호트 분리 UX 설계</div></div>
+        </div>
+        <div class="ag">
+          <div class="ab"><div class="ab-l">액션 A — H1 확정 시 (근본 해결)</div><div class="ab-v">광고 호출 트리거 코드 점검 & 수정 배포<br><span style="font-size:12px;color:var(--gray3)">개발팀과 함께 누락 세션 타입 특정 후 정상화</span></div></div>
+          <div class="ab"><div class="ab-l">액션 B — 병행 (하락폭 완충)</div><div class="ab-v">Rewarded 보상 힌트 3→5개로 상향<br><span style="font-size:12px;color:var(--gray3)">자발적 시청 증가로 감소분 일부 보완</span></div></div>
+          <div class="ab"><div class="ab-l">예상 임팩트</div><div class="ab-v">Imp/DAU 5.07 → 5.8 복구 목표<br><span style="font-size:12px;color:var(--gray3)">A가 주도, B가 보조</span></div></div>
+          <div class="ab"><div class="ab-l">주요 리스크</div><div class="ab-v">로직 수정 후 다른 세션 타입 영향 여부<br><span style="font-size:12px;color:var(--gray3)">수정 배포 전 QA 필수</span></div></div>
+        </div>
+
+        <!-- 액션 A 상세 -->
+        <div style="background:var(--amber-lt);border-radius:10px;padding:.75rem 1rem;margin-bottom:.75rem;border-left:3px solid var(--amber)">
+          <div style="font-size:11px;font-weight:700;color:var(--amber-dk);margin-bottom:.35rem;letter-spacing:.04em">액션 A 상세</div>
+          <div style="font-size:13px;color:var(--amber-dk);line-height:1.65">검증에서 특정 버전 이후 Ad Request/Session 비율 저하가 확인되면, <strong>광고를 호출하는 트리거가 정상 작동하지 않는 부분을 개발팀과 함께 찾아 수정 요청</strong>합니다. 현재 데이터만으로는 어느 코드인지 특정 불가 — 검증 → 개발팀 확인 → 수정의 순서가 선행되어야 합니다.</div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:5px">실행 흐름</div>
+        <div class="flow">
+          <div class="fi"><strong>버전별 로그</strong>Request 대조</div><div class="fa">→</div>
+          <div class="fi"><strong>코호트 분리</strong>신규 vs 기존</div><div class="fa">→</div>
+          <div class="fi"><strong>로직 수정</strong>노출 정상화</div><div class="fa">→</div>
+          <div class="fi"><strong>Rewarded↑</strong>자발적 시청 유도</div><div class="fa">→</div>
+          <div class="fi"><strong>Imp/DAU</strong>정상화 확인</div>
+        </div>
+        <div class="fl">
+          <div class="fl-t">피드백 루프</div>
+          <div class="fl-row">
+            <div class="fl-item">코호트별<br>Imp/DAU 수집</div><div class="fl-arr">→</div>
+            <div class="fl-item">자발적 보상광고<br>UX 설계</div><div class="fl-arr">→</div>
+            <div class="fl-item">초기 잔존율 유지<br>플레이타임↑</div><div class="fl-arr">→</div>
+            <div class="fl-item">D7+ 헤비유저<br>전환율↑</div><div class="fl-arr">→</div>
+            <div class="fl-item">Imp/DAU 자연 회복<br>지속 모니터링</div>
+          </div>
+        </div>
+        <div class="andon">
+          <div class="andon-l">안돈 (Andon) 기준점</div>
+          <div class="andon-b">로직 수정 후 신규 유저 D1 Retention 전주 대비 -3%p 이상 → 빈도 상향 로직 즉시 셧다운.<br>차선책: Rewarded 보상 추가 상향(힌트 5→7개). Interstitial 트리거 기준 조건 완화 검토.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════
+     기회 #1
+═══════════════════════════════ -->
+<div class="ic">
+  <div class="ic-head">
+    <span class="ic-badge b-green">P2 · 기회 #1</span>
+    <div>
+      <div class="ic-ttl">NewsBrief Native Zeta — AlarmPro 확대 시 Pilot 월 ~$23K 추가 기대</div>
+      <div class="ic-sub">Zeta 가중 eCPM $12.46 · Alpha/Beta($4.00) 대비 3.1× · AlarmPro Pilot 20% 기준</div>
+    </div>
+  </div>
+  <div class="story">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-blue">📊</div>
+          <div><div class="step-label">발견 1 — 디맨드별 eCPM 전수 스캔</div><div class="step-title">NewsBrief Native 포맷에서 Zeta eCPM이 다른 디맨드 대비 3배 이상 높다</div></div>
+        </div>
+        <p class="narr">이슈를 찾는 과정에서 앱·포맷·디맨드별 eCPM 전수 스캔을 했는데, <strong>NewsBrief Native 포맷의 Zeta demand</strong>가 눈에 띄었습니다. Alpha·Beta Native의 eCPM이 $4.00 수준인 반면, Zeta는 가중 평균 <strong>$12.46</strong>으로 3.1배 높습니다. 특히 60일 중 14일에는 <strong>$23.33</strong>까지 올라가는 고단가 구간이 반복적으로 발생합니다. 이 프리미엄 디맨드가 현재 <strong>NewsBrief에만</strong> 존재한다는 점이 기회 포인트였습니다.</p>
+        <div class="cl">
+          <span><span class="ld" style="background:#D1D6DB"></span>Alpha/Beta Native</span>
+          <span><span class="ld" style="background:var(--green)"></span>Zeta 가중 평균</span>
+          <span><span class="ld" style="background:var(--green-dk)"></span>Zeta 고단가일</span>
+        </div>
+        <div class="cw" style="height:155px"><canvas id="c-native-ecpm"></canvas></div>
+
+        <!-- Fill Rate 차트 -->
+        <div style="margin-top:.85rem">
+          <div style="font-size:12px;font-weight:600;color:var(--gray2);margin-bottom:6px">디맨드별 Fill Rate — Zeta는 91.7%로 Alpha 수준. Delta·Epsilon은 상대적으로 낮음</div>
+          <div class="cl" style="margin-bottom:6px">
+            <span><span class="ld" style="background:#4ECDC4;border-radius:2px"></span>90% 이상 (안정)</span>
+            <span><span class="ld" style="background:#FF6B9D;border-radius:2px"></span>90% 미만 (주의)</span>
+            <span><span class="ld-dash" style="border-color:#888"></span>기준선 90%</span>
+          </div>
+          <div class="cw" style="height:200px"><canvas id="c-fillrate"></canvas></div>
+          <div class="hl hl-green" style="margin-top:.6rem">Zeta Fill Rate 91.7% — AlarmPro 확대 시에도 안정적 Fill이 유지될 가능성 높음. 단 Pilot에서 신규 지면 기준 Fill Rate 재확인 필요.</div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="connector"><span class="conn-arr">↓</span> 이 프리미엄 디맨드를 다른 앱으로 확대하면 얼마나 될지 계산했습니다</div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-green">💡</div>
+          <div><div class="step-label">발견 2 — 확대 잠재 계산</div><div class="step-title">AlarmPro에 Native를 추가하면 Pilot 기준 월 ~$23K, 전체 확대 시 월 ~$114K의 신규 매출이 가능하다</div></div>
+        </div>
+        <p class="narr">NewsBrief의 Native Imp/DAU 비율과 Zeta 가중 eCPM을 기반으로, AlarmPro·PQ에 동일한 구조의 Native 지면을 추가했을 때의 잠재 매출을 산출했습니다. 핵심 가정은 두 가지입니다 — <strong>① Zeta Imp/DAU 비율이 앱 종류에 무관하게 유지된다</strong>, <strong>② Zeta 가중 eCPM $12.46이 유지된다</strong>. 이 두 가정은 Pilot에서 검증해야 할 사항입니다.</p>
+
+        <!-- 계산 근거 테이블 -->
+        <div style="background:var(--white);border:.5px solid var(--gray4);border-radius:12px;padding:1rem;margin-bottom:.85rem">
+          <div style="font-size:13px;font-weight:600;color:var(--gray1);margin-bottom:.75rem">잠재 매출 계산 근거 — Pilot 20% 기준</div>
+
+          <!-- Step 1: 기준값 -->
+          <div style="font-size:11px;font-weight:700;color:var(--gray3);letter-spacing:.05em;margin-bottom:.5rem">STEP 1 — NewsBrief 실적에서 기준값 추출</div>
+          <div style="overflow-x:auto;margin-bottom:1rem">
+          <table class="vt">
+            <thead><tr><th>항목</th><th>계산식</th><th>수치</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>NewsBrief 평균 DAU</strong></td>
+                <td>60일 DAU 합계 ÷ 60</td>
+                <td><strong>480,732</strong></td>
+                <td>9/1~10/30 실측</td>
+              </tr>
+              <tr>
+                <td><strong>Zeta 일평균 Impression</strong></td>
+                <td>60일 Zeta impression 합계 ÷ 60</td>
+                <td><strong>188,868</strong></td>
+                <td>NewsBrief Native Zeta 실측</td>
+              </tr>
+              <tr>
+                <td><strong>Zeta Imp/DAU 비율</strong></td>
+                <td>188,868 ÷ 480,732</td>
+                <td><strong>0.39</strong></td>
+                <td style="color:var(--blue-dk);font-weight:600">← AlarmPro 적용할 핵심 가정 ①</td>
+              </tr>
+              <tr>
+                <td><strong>Zeta 가중 평균 eCPM</strong></td>
+                <td>60일 총 revenue $141,239 ÷ 총 imp 11,338,243 × 1,000</td>
+                <td><strong>$12.46</strong></td>
+                <td style="color:var(--blue-dk);font-weight:600">← 적용할 핵심 가정 ②</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <!-- Step 2: Pilot 20% 매출 변화 -->
+          <div style="font-size:11px;font-weight:700;color:var(--gray3);letter-spacing:.05em;margin-bottom:.5rem">STEP 2 — AlarmPro Pilot 20% 기준 매출 변화</div>
+          <div style="overflow-x:auto;margin-bottom:.75rem">
+          <table class="vt">
+            <thead>
+              <tr>
+                <th style="width:22%">구분</th>
+                <th style="width:28%">계산식</th>
+                <th style="width:18%">수치</th>
+                <th style="width:32%">비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>AlarmPro 평균 DAU</strong></td>
+                <td>60일 실측</td>
+                <td><strong>780,875</strong></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>Pilot 대상 DAU (20%)</strong></td>
+                <td>780,875 × 20%</td>
+                <td><strong>156,175명</strong></td>
+                <td>나머지 80%는 기존 유지</td>
+              </tr>
+              <tr>
+                <td><strong>일 예상 Impression</strong></td>
+                <td>156,175 × 0.39</td>
+                <td><strong>60,908</strong></td>
+                <td>Zeta Imp/DAU 0.39 적용</td>
+              </tr>
+              <tr>
+                <td><strong>일 예상 추가 매출</strong></td>
+                <td>60,908 × $12.46 ÷ 1,000</td>
+                <td><strong>~$759/일</strong></td>
+                <td>Zeta 가중 eCPM $12.46 적용</td>
+              </tr>
+              <tr style="background:var(--green-lt)">
+                <td><strong>월 예상 추가 매출</strong></td>
+                <td>$759 × 30일</td>
+                <td style="color:var(--green-dk);font-weight:700">~$23K/월</td>
+                <td style="color:var(--green-dk)">AS-IS ~$903K → TO-BE ~$926K (+2.5%)</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <!-- 가정 및 주의사항 -->
+          <div style="background:var(--amber-lt);border-radius:8px;padding:.75rem .9rem;border-left:3px solid var(--amber);margin-bottom:.65rem">
+            <div style="font-size:11px;font-weight:700;color:var(--amber-dk);margin-bottom:.4rem">핵심 가정 &amp; Pilot에서 검증해야 할 것</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12.5px;color:var(--amber-dk);line-height:1.6;opacity:.9">
+              <div>
+                <strong>가정 ①</strong> Zeta Imp/DAU 0.39 유지<br>
+                → Zeta가 AlarmPro 지면에서도 동일하게 입찰할 것이라는 전제. Pilot 4주에서 실제 Fill Rate로 검증.
+              </div>
+              <div>
+                <strong>가정 ②</strong> Zeta eCPM $12.46 유지<br>
+                → NewsBrief 기반 가중 평균. 고단가일(14일, $23.33) 포함 평균이므로 AlarmPro에서 실제로 다를 수 있음. Pilot 실측 필요.
+              </div>
+            </div>
+          </div>
+
+          <!-- 추가 가능성 한 줄 -->
+          <div style="background:var(--blue-lt);border-radius:8px;padding:.65rem .9rem;border-left:3px solid var(--blue);font-size:12.5px;color:var(--blue-dk);line-height:1.65">
+            💡 <strong>추가 가능성</strong> — 현재 NewsBrief Native에는 Alpha·Beta·Zeta 세 개 디맨드가 함께 입찰 중입니다. AlarmPro에 Native 지면을 열면 Zeta 외 다른 디맨드도 참여 의향을 타진할 수 있어 Fill Rate 안정성이 높아지고, 경쟁 입찰 구조가 형성되면 전체 eCPM이 추가로 올라갈 여지도 있습니다. 각 파트너사 AM에게 확인이 필요한 부분입니다.
+          </div>
+        </div>
+
+        <div class="om">
+          <div class="om-cell"><div class="om-l">Zeta 가중 평균 eCPM</div><div class="om-v">$12.46</div></div>
+          <div class="om-cell"><div class="om-l">고단가일(14일) 평균 eCPM</div><div class="om-v">$23.33</div></div>
+          <div class="om-cell"><div class="om-l">AlarmPro 월 잠재</div><div class="om-v">~$114K</div></div>
+          <div class="om-cell"><div class="om-l">AlarmPro 전체 확대 시 월 잠재</div><div class="om-v">~$114K</div></div>
+        </div>
+        <div class="cl">
+          <span><span class="ld" style="background:#D1D6DB"></span>현재 (Native 없음)</span>
+          <span><span class="ld" style="background:var(--green)"></span>확대 시 잠재 월 매출</span>
+        </div>
+        <div class="cw" style="height:145px"><canvas id="c-native-potential"></canvas></div>
+        <div class="hl hl-amber">단, Zeta의 고단가가 뉴스 콘텐츠 맥락 때문인지, 유저 타겟 기반인지 아직 확인 전 — Pilot에서 eCPM 유지 여부 검증이 핵심입니다.</div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q2 · 확대 가능성 가설</div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-r">H1 유력</span><span class="hypo-ttl">Zeta의 고단가는 콘텐츠 맥락이 아닌 유저 타겟 기반 — 앱 종류 무관하게 단가 유지</span></div>
+          <div class="hypo-body">Zeta가 프리미엄 단가를 지불하는 이유가 뉴스 독자 타겟이 아닌 행동 데이터 기반이라면, AlarmPro 유저에게도 동일 단가 적용 가능. Pilot 4주에서 확인 가능.</div>
+        </div>
+        <div class="hypo">
+          <div class="hypo-head"><span class="ht ht-a">H2 리스크</span><span class="hypo-ttl">기존 배너·Interstitial 카니발라이제이션 발생 가능</span></div>
+          <div class="hypo-body">Native 추가로 동일 유저의 광고 총량이 증가하면 기존 포맷 CTR·eCPM 하락 가능. Pilot에서 포맷별 매출을 분리해 순증 여부 확인이 필수.</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-lbl">Q3 · 검증 방법</div>
+
+        <!-- 검증 테이블 -->
+        <div style="overflow-x:auto;margin-bottom:.9rem">
+        <table class="vt">
+          <thead><tr><th style="width:11%">가설</th><th style="width:28%">검증 방법</th><th style="width:36%">요청 데이터 / 질문</th><th style="width:25%">판단 기준</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tr">H1</span></td><td><strong>AlarmPro 20% 트래픽 Pilot</strong><br>4주 운영</td><td>알람 목록 중간·통계 화면 하단 Native 신설. Zeta Fill Rate, CTR, eCPM 측정. 고단가일 요일·시간대 패턴 수집.</td><td>Fill Rate ≥85%, eCPM ≥$10 → H1 확정, 전체 확대</td></tr>
+            <tr><td><span class="tag ta">H2</span></td><td><strong>포맷별 매출 분리 A/B 측정</strong></td><td>Pilot 기간 Native 노출군 vs 비노출군의 기존 배너·Interstitial 매출 비교</td><td>기존 감소 > Native 신규이면 카니발라이제이션 → 중단</td></tr>
+            <tr><td><span class="tag tbl">계약</span></td><td><strong>Zeta First Look 계약 협상</strong></td><td>Pilot 성과 데이터 레버리지로 AlarmPro 인벤토리 우선 입찰 + 미니멈 eCPM $10 보장 요청</td><td>계약 체결 후 안정적 Fill Rate 확보</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- 추가 검증 1: Waterfall 레이턴시 -->
+        <div style="border:.5px solid var(--blue-lt);border-radius:12px;overflow:hidden;margin-bottom:.75rem">
+          <div style="background:var(--blue-lt);padding:.65rem 1rem;display:flex;align-items:center;gap:8px">
+            <span style="font-size:14px">⚡</span>
+            <span style="font-size:12px;font-weight:700;color:var(--blue-dk)">추가 검증 A — Waterfall 호출 순서 & 레이턴시(Latency) 점검</span>
+            <span style="font-size:10px;background:var(--blue);color:#fff;padding:2px 7px;border-radius:999px;margin-left:auto">개발팀 협업</span>
+          </div>
+          <div style="padding:.85rem 1rem;background:var(--white)">
+            <p style="font-size:13px;color:var(--gray2);line-height:1.7;margin-bottom:.75rem">
+              단순히 Fill Rate가 유지되는지만 보는 것을 넘어, <strong>Waterfall(폭포수) 호출 구조 자체의 효율</strong>을 점검해야 합니다. 고단가 매체를 1순위에 올렸을 때, 해당 매체의 응답이 늦으면 유저는 광고가 뜨기 전에 화면을 넘겨버립니다 — <strong>eCPM은 높은데 실제 노출은 유실</strong>되는 상황입니다. 특히 AlarmPro는 유저가 알람을 끄고 바로 앱을 이탈하는 세션 시간이 매우 짧기 때문에, 레이턴시 1~2초도 치명적입니다.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem">
+              <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+                <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">개발팀 요청 데이터</div>
+                <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+                  <li>디맨드별 평균 응답 속도(Latency) 분포</li>
+                  <li>타임아웃(Timeout) 발생률 — 설정값(예: 800ms) 초과 비율</li>
+                  <li>타임아웃 발생 시 하위 지면으로 넘어가는 Pass 비율</li>
+                  <li>최종 노출까지 걸리는 End-to-End 시간 분포</li>
+                </ul>
+              </div>
+              <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+                <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">판단 기준</div>
+                <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+                  <li>Zeta 평균 레이턴시 &lt;800ms → 정상</li>
+                  <li>타임아웃 발생률 &gt;15% → Timeout 설정값 조정</li>
+                  <li>Pass 비율 &gt;20% → Waterfall 순서 재구성</li>
+                  <li>고단가 매체 Timeout 시 즉시 Fallback 동작 확인</li>
+                </ul>
+              </div>
+            </div>
+            <!-- Waterfall 구조 시각화 -->
+            <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:6px">Waterfall 호출 구조 (단가 높은 순 → 낮은 순)</div>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap">
+              <div style="flex:1;min-width:70px;background:#065530;border-radius:7px;padding:6px 8px;text-align:center">
+                <div style="font-size:10px;color:rgba(255,255,255,.6);margin-bottom:2px">1순위</div>
+                <div style="font-size:12px;font-weight:700;color:#fff">Zeta</div>
+                <div style="font-size:10px;color:rgba(255,255,255,.7)">$12.46 avg</div>
+              </div>
+              <div style="font-size:11px;color:var(--gray3);padding:0 2px;text-align:center;flex-shrink:0">
+                <div>타임아웃</div>
+                <div style="font-size:16px;color:var(--gray4)">→</div>
+                <div style="font-size:10px">(&lt;800ms)</div>
+              </div>
+              <div style="flex:1;min-width:70px;background:#3182F6;border-radius:7px;padding:6px 8px;text-align:center">
+                <div style="font-size:10px;color:rgba(255,255,255,.6);margin-bottom:2px">2순위</div>
+                <div style="font-size:12px;font-weight:700;color:#fff">Alpha</div>
+                <div style="font-size:10px;color:rgba(255,255,255,.7)">$7.99 avg</div>
+              </div>
+              <div style="font-size:11px;color:var(--gray3);padding:0 2px;text-align:center;flex-shrink:0">
+                <div>타임아웃</div>
+                <div style="font-size:16px;color:var(--gray4)">→</div>
+                <div style="font-size:10px">(&lt;800ms)</div>
+              </div>
+              <div style="flex:1;min-width:70px;background:#8B95A1;border-radius:7px;padding:6px 8px;text-align:center">
+                <div style="font-size:10px;color:rgba(255,255,255,.6);margin-bottom:2px">3순위</div>
+                <div style="font-size:12px;font-weight:700;color:#fff">Gamma 외</div>
+                <div style="font-size:10px;color:rgba(255,255,255,.7)">$4~6 avg</div>
+              </div>
+              <div style="font-size:11px;color:var(--gray3);padding:0 2px;text-align:center;flex-shrink:0">
+                <div>미응답</div>
+                <div style="font-size:16px;color:var(--gray4)">→</div>
+              </div>
+              <div style="flex:1;min-width:70px;background:var(--red-lt);border:.5px solid #FFC1C1;border-radius:7px;padding:6px 8px;text-align:center">
+                <div style="font-size:10px;color:var(--red-dk);margin-bottom:2px">Fallback</div>
+                <div style="font-size:12px;font-weight:700;color:var(--red-dk)">하우스 광고</div>
+                <div style="font-size:10px;color:var(--red)">0.3초 내 대체</div>
+              </div>
+            </div>
+            <div class="hl hl-blue" style="margin-top:.5rem">핵심 포인트: 타임아웃이 발생해도 <strong>0.3초 내 다음 순위 매체가 자동 호출</strong>되는 하이브리드 Waterfall 로직이 구축되어 있는지 확인. 이것이 없으면 고단가 매체 도입이 오히려 노출 유실을 만들 수 있습니다.</div>
+          </div>
+        </div>
+
+        <!-- 추가 검증 2: 코호트 타겟팅 -->
+        <div style="border:.5px solid var(--green-lt);border-radius:12px;overflow:hidden;margin-bottom:.75rem">
+          <div style="background:var(--green-lt);padding:.65rem 1rem;display:flex;align-items:center;gap:8px">
+            <span style="font-size:14px">🎯</span>
+            <span style="font-size:12px;font-weight:700;color:var(--green-dk)">추가 검증 B — 코호트별 Zeta 타겟팅 유효성 분석</span>
+            <span style="font-size:10px;background:var(--green);color:#fff;padding:2px 7px;border-radius:999px;margin-left:auto">eCPM 유지 여부의 핵심</span>
+          </div>
+          <div style="padding:.85rem 1rem;background:var(--white)">
+            <p style="font-size:13px;color:var(--gray2);line-height:1.7;margin-bottom:.75rem">
+              Zeta가 NewsBrief에서 $12.46을 지불하는 이유가 <strong>"뉴스 지면 문맥(Context)"</strong> 때문인지, 아니면 <strong>"유저의 행동 데이터(Audience)"</strong> 때문인지를 밝혀야 합니다. 만약 특정 고가치 코호트(IT 관심 3040 구매력 유저 등)에만 고단가 입찰이 몰리는 구조라면, AlarmPro로 확대해도 <strong>그 코호트에게만 $12 단가가 유지</strong>되고 나머지 유저에게는 $4 수준으로 떨어질 수 있습니다.
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem">
+              <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+                <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">분석할 코호트 유형</div>
+                <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+                  <li><strong>가입 기간별</strong> — 신규(D0~30) vs 장기(D90+)</li>
+                  <li><strong>앱 활성도별</strong> — 주 1회 vs 매일 사용</li>
+                  <li><strong>인앱 구매 경험</strong> — 유료 전환 vs 무료</li>
+                  <li><strong>콘텐츠 관심사</strong> — 뉴스 카테고리 행동 이력</li>
+                </ul>
+              </div>
+              <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+                <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">판단 기준 & 활용</div>
+                <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+                  <li>특정 코호트에서만 eCPM 집중 → 타겟팅 기반 확인</li>
+                  <li>AlarmPro에 동일 코호트 존재 여부 매핑</li>
+                  <li>고가치 코호트 비중으로 실제 기대 eCPM 재추정</li>
+                  <li>확대 시 해당 코호트 우선 노출 로직 설계</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hl hl-green">코호트 분석은 "확대 가능 여부" 판단에 그치지 않고, <strong>어떤 유저에게 먼저 Zeta를 붙일지 우선순위를 정하는 실행 도구</strong>이기도 합니다. 고가치 코호트를 먼저 타겟팅하면 초기 Pilot eCPM이 높게 나와 Zeta와의 계약 협상에서도 유리한 위치를 점할 수 있습니다.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="connector"><span class="conn-arr">↓</span> 가설 검증 결과를 바탕으로 한 운영 액션</div>
+
+    <!-- STEP 3 ACTION -->
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-green">✅</div>
+          <div><div class="step-label">Q4 · 운영 액션</div><div class="step-title">AlarmPro Pilot → Waterfall 최적화 → Zeta 계약 → PQ 순차 확대</div></div>
+        </div>
+        <div class="ag">
+          <div class="ab"><div class="ab-l">Phase 1 — 4주 Pilot (20% 트래픽)</div><div class="ab-v">AlarmPro DAU 780K 중 <strong>20%(약 156K명)</strong>에게만 Native 노출<br><span style="font-size:12px;color:var(--gray3)">나머지 80%는 기존 유지 → 컨트롤군. Waterfall 레이턴시 + 코호트 분석 병행</span></div></div>
+          <div class="ab"><div class="ab-l">Phase 2 — 구조 최적화</div><div class="ab-v">Waterfall Timeout 설정값 조정<br>고가치 코호트 우선 타겟팅 로직 설계</div></div>
+          <div class="ab"><div class="ab-l">이후 — 성과 확인하며 점진 확대</div><div class="ab-v">Pilot 효과적이면 비율 점진 확대<br>Pilot 데이터 바탕으로 Zeta AM에게<br>First Look 조건 협의 및 미니멈 eCPM 계약 추진</div></div>
+          <div class="ab" style="background:var(--green-lt)"><div class="ab-l" style="color:var(--green-dk)">AlarmPro 전체 확대 시 예상 임팩트</div><div class="ab-v" style="color:var(--green-dk)">월 ~$114K (+12.6%)<br><span style="font-size:12px;opacity:.8">Pilot 성과 확인 후 결정</span></div></div>
+        </div>
+
+        <!-- AS-IS / TO-BE -->
+        <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:.5rem;letter-spacing:.04em">Phase 1 Pilot (20%) 기준 — AS-IS vs TO-BE (AlarmPro 기준)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.85rem">
+          <div style="background:var(--gray5);border-radius:10px;padding:.8rem 1rem;border-top:3px solid var(--gray4)">
+            <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:.5rem">AS-IS · 현재</div>
+            <ul style="font-size:12.5px;color:var(--gray2);line-height:1.9;padding-left:1rem">
+              <li>AlarmPro 월 매출: <strong>~$903K</strong></li>
+              <li>Native 지면 없음 → Zeta 수익 <strong>$0</strong></li>
+            </ul>
+          </div>
+          <div style="background:var(--green-lt);border-radius:10px;padding:.8rem 1rem;border-top:3px solid var(--green)">
+            <div style="font-size:11px;font-weight:700;color:var(--green-dk);margin-bottom:.5rem">TO-BE · Pilot 20% 적용 후</div>
+            <ul style="font-size:12.5px;color:var(--green-dk);line-height:1.9;padding-left:1rem">
+              <li>기존 매출 유지: <strong>~$903K/월</strong></li>
+              <li>Native Zeta 추가: <strong>+~$23K/월</strong><br><span style="font-size:11px;opacity:.7">(전체 확대 시 $114K의 20% 기준)</span></li>
+              <li>합산: <strong>~$926K/월</strong> <span style="font-size:11px;opacity:.7">(+2.5%)</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 리스크 테이블 -->
+        <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:6px;margin-top:.2rem">리스크 & 대응책</div>
+        <div style="overflow-x:auto;margin-bottom:.85rem">
+        <table class="vt">
+          <thead><tr><th>리스크</th><th>구체적 상황</th><th>대응책</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>레이턴시 과다</strong></td>
+              <td>Zeta 응답 800ms 초과 → AlarmPro 세션 이탈로 노출 유실</td>
+              <td>Timeout 설정값 단축 + 타임아웃 발생 시 <strong>0.3초 내 Alpha Fallback 자동 호출</strong> 로직 개발팀 적용</td>
+            </tr>
+            <tr>
+              <td><strong>코호트 희석</strong></td>
+              <td>AlarmPro 전체 트래픽 확대 시 저가치 유저에게 eCPM $4 수준으로 하락</td>
+              <td>고가치 코호트(D90+, 구매 경험 유저) 먼저 Zeta 연결 → 점진 확대로 평균 eCPM 방어</td>
+            </tr>
+            <tr>
+              <td><strong>카니발라이제이션</strong></td>
+              <td>Native 추가로 기존 Interstitial eCPM 하락</td>
+              <td>Pilot 중 포맷별 매출 분리 측정 → 순증 확인 전 전체 확대 금지</td>
+            </tr>
+            <tr>
+              <td><strong>UX 훼손</strong></td>
+              <td>Native 지면 부자연스러운 삽입 → 앱스토어 평점 하락</td>
+              <td>평점 주간 모니터링 → 하락 전환 즉시 Native 차단. 지면 위치 재설계 후 재테스트</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;color:var(--gray3);margin-bottom:5px">실행 흐름</div>
+        <div class="flow">
+          <div class="fi"><strong>AlarmPro</strong>Native 신설</div><div class="fa">→</div>
+          <div class="fi"><strong>Pilot 20%</strong>4주 운영</div><div class="fa">→</div>
+          <div class="fi"><strong>레이턴시·코호트</strong>검증</div><div class="fa">→</div>
+          <div class="fi"><strong>효과 확인</strong>점진 확대</div><div class="fa">→</div>
+          <div class="fi"><strong>Zeta AM</strong>계약 협의</div>
+        </div>
+        <div class="fl">
+          <div class="fl-t">피드백 루프</div>
+          <div class="fl-row">
+            <div class="fl-item">코호트별<br>Zeta eCPM 추적</div><div class="fl-arr">→</div>
+            <div class="fl-item">Waterfall 순서<br>& Timeout 최적화</div><div class="fl-arr">→</div>
+            <div class="fl-item">고가치 코호트<br>타겟팅 정교화</div><div class="fl-arr">→</div>
+            <div class="fl-item">Fill Rate↑<br>노출 유실↓</div><div class="fl-arr">→</div>
+            <div class="fl-item">Zeta 계약 조건<br>협상력 강화</div>
+          </div>
+        </div>
+        <div class="andon">
+          <div class="andon-l">안돈 (Andon) 기준점</div>
+          <div class="andon-b">① Pilot 중 기존 포맷 매출 감소 > Native 신규 매출 증가 → 즉시 Native 노출 차단<br>② Zeta 레이턴시 800ms 초과 비율 &gt;15% 지속 → Timeout 설정 긴급 조정 또는 Zeta 순위 하향<br>③ 앱스토어 주간 평점 하락 전환 → Native 지면 위치 재설계 후 재테스트</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     APPENDIX
+═══════════════════════════════ -->
+<div style="margin-top:3rem;padding-top:2rem;border-top:2px dashed var(--gray4)">
+  <div style="font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--gray3);margin-bottom:1.5rem">APPENDIX — 참고 자료</div>
+
+  <!-- Appendix A: DOW Pattern -->
+  <div class="ic" style="margin-bottom:1.5rem">
+    <div class="ic-head" style="background:var(--gray5)">
+      <span class="ic-badge" style="background:var(--gray2);color:#fff">Appendix A</span>
+      <div>
+        <div class="ic-ttl" style="font-size:14px">NewsBrief 요일별 DAU & 매출 패턴</div>
+        <div class="ic-sub">원인 미확정 — 향후 Pilot 운영 시 활용 가능한 참고 인사이트</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-inner">
+        <div class="step-head">
+          <div class="step-icon si-amber">📅</div>
+          <div><div class="step-label">발견 1-B — 요일별 패턴</div><div class="step-title">NewsBrief DAU는 평일 균등한데, 매출은 화·목에 집중된다</div></div>
+        </div>
+        <p class="narr">NewsBrief의 DAU를 요일별로 보면 평일 ~500K로 고르게 유지되고 주말에 ~425K로 떨어지는 전형적인 뉴스 앱 패턴입니다. 그런데 매출은 달랐습니다. DAU가 비슷한 평일 안에서도 <strong>화·목은 $16K대, 월·수·금은 $13K대</strong>로 뚜렷한 격차가 있었습니다. DAU가 균등한데 매출이 요일마다 다르다는 건 <strong>eCPM이 요일별로 다르다</strong>는 의미입니다. 어느 디맨드의 eCPM이 요일에 민감한지는 추가 분석이 필요하지만, 이 패턴을 파악해두면 향후 Pilot 운영 시 활용할 수 있는 인사이트가 됩니다.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:.85rem">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--gray2);margin-bottom:6px">NewsBrief 요일별 DAU</div>
+            <div class="cl" style="margin-bottom:6px">
+              <span><span class="ld" style="background:#4ECDC4;border-radius:2px"></span>평일</span>
+              <span><span class="ld" style="background:#FF6B9D;border-radius:2px"></span>주말</span>
+            </div>
+            <div class="cw" style="height:190px"><canvas id="c-nb-dau-dow"></canvas></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--gray2);margin-bottom:6px">NewsBrief 요일별 매출 (USD)</div>
+            <div class="cl" style="margin-bottom:6px">
+              <span><span class="ld" style="background:#4ECDC4;border-radius:2px"></span>화·목 (고매출)</span>
+              <span><span class="ld" style="background:#FF9EBA;border-radius:2px"></span>월·수·금 (저매출)</span>
+              <span><span class="ld" style="background:#FF6B9D;border-radius:2px"></span>주말</span>
+            </div>
+            <div class="cw" style="height:190px"><canvas id="c-nb-rev-dow"></canvas></div>
+          </div>
+        </div>
+
+        <div style="background:var(--amber-lt);border-radius:10px;padding:.85rem 1rem;border-left:3px solid var(--amber)">
+          <div style="font-size:11px;font-weight:700;color:var(--amber-dk);margin-bottom:.4rem;letter-spacing:.04em">🤔 왜 화·목 매출이 높은가 — 현재 데이터로는 원인 미확정</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--amber-dk);margin-bottom:3px">추가 확인이 필요한 것</div>
+              <ul style="font-size:12.5px;color:var(--amber-dk);line-height:1.7;padding-left:1rem;opacity:.85">
+                <li>요일별로 eCPM이 높은 디맨드가 어디인지 분리 확인</li>
+                <li>특정 디맨드의 캠페인 예산 집행 패턴이 요일에 따라 다른지 파트너사 AM에게 확인 요청</li>
+              </ul>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--amber-dk);margin-bottom:3px">확인 후 활용 방향</div>
+              <ul style="font-size:12.5px;color:var(--amber-dk);line-height:1.7;padding-left:1rem;opacity:.85">
+                <li>고단가 요일 패턴이 특정 디맨드에서 확인되면, AlarmPro Pilot 시 해당 요일 트래픽을 우선 집중하여 초기 eCPM 극대화</li>
+                <li>계약 협상 레버리지로도 활용 가능</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- Appendix B: 광고 지면 확대 기획서 -->
+<div class="ic" style="border-color:var(--blue)">
+  <div class="ic-head" style="background:var(--blue-lt)">
+    <span class="ic-badge" style="background:var(--gray2);color:#fff">Appendix B</span>
+    <div>
+      <div class="ic-ttl" style="font-size:14px">앱 내 광고 지면 확대 기획서</div>
+      <div class="ic-sub">P2 기회 실행을 위해 내부에 먼저 정리해두어야 할 내용</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-inner">
+
+      <div class="hl hl-blue" style="margin-top:0">Pilot이 성공해도 "지면 자체가 없으면" 확대를 못합니다. Native Zeta를 AlarmPro·PQ 전체로 열려면 <strong>앱 내 광고 지면 추가를 개발팀에 정식 기획 요청</strong>해야 하고, 그 전에 매출 근거를 수치로 정리해두어야 설득력이 생깁니다.</div>
+
+      <!-- 기획서 개요 카드 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.85rem 0">
+        <div style="background:var(--blue-lt);border-radius:10px;padding:.85rem 1rem">
+          <div style="font-size:11px;color:var(--blue-dk);margin-bottom:4px;font-weight:700">기획 목적</div>
+          <div style="font-size:13px;color:var(--blue-dk);line-height:1.6">NewsBrief Native에서 검증된 Zeta 고단가 디맨드를 AlarmPro·PQ로 확대하기 위해, 앱 내 광고 지면(슬롯) 신설을 개발팀에 요청</div>
+        </div>
+        <div style="background:var(--green-lt);border-radius:10px;padding:.85rem 1rem">
+          <div style="font-size:11px;color:var(--green-dk);margin-bottom:4px;font-weight:700">매출 근거</div>
+          <div style="font-size:13px;color:var(--green-dk);line-height:1.6">AlarmPro 월 +$114K · PQ 월 +$46K<br>합산 연 <strong>~$1.91M</strong> 추가 매출<br><span style="font-size:11px;opacity:.7">Zeta eCPM $12.46 · Imp/DAU 비율 0.39 적용</span></div>
+        </div>
+      </div>
+
+      <!-- 지면별 상세 -->
+      <div style="font-size:12px;font-weight:700;color:var(--gray3);margin-bottom:.6rem">신설 요청 지면 상세</div>
+      <div style="overflow-x:auto;margin-bottom:.85rem">
+      <table class="vt">
+        <thead>
+          <tr>
+            <th>앱</th>
+            <th>지면 위치</th>
+            <th>포맷</th>
+            <th>예상 일 impression</th>
+            <th>기대 eCPM</th>
+            <th>월 예상 매출</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="2"><strong>AlarmPro</strong><br><span style="font-size:11px;color:var(--gray3)">DAU ~780K</span></td>
+            <td>알람 목록 중간 (3번째 항목 하단)</td>
+            <td>Native Feed</td>
+            <td>~150K</td>
+            <td>$12.46</td>
+            <td style="color:var(--green-dk);font-weight:600">~$57K</td>
+          </tr>
+          <tr>
+            <td>통계/히스토리 화면 하단</td>
+            <td>Native Feed</td>
+            <td>~146K</td>
+            <td>$12.46</td>
+            <td style="color:var(--green-dk);font-weight:600">~$54K</td>
+          </tr>
+          <tr>
+            <td><strong>PuzzleQuest</strong><br><span style="font-size:11px;color:var(--gray3)">DAU ~320K</span></td>
+            <td>스테이지 완료 결과 화면 하단</td>
+            <td>Native Feed</td>
+            <td>~122K</td>
+            <td>$12.46</td>
+            <td style="color:var(--green-dk);font-weight:600">~$45K</td>
+          </tr>
+          <tr style="background:var(--gray5)">
+            <td colspan="5" style="font-weight:600;color:var(--gray1)">월 합산 기대 매출</td>
+            <td style="font-weight:700;color:var(--green-dk);font-size:14px">~$156K</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <!-- 개발 공수 & 일정 -->
+      <div style="font-size:12px;font-weight:700;color:var(--gray3);margin-bottom:.6rem">예상 개발 공수 & 요청 일정</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:.85rem">
+        <div style="background:var(--gray5);border-radius:10px;padding:.7rem .85rem;text-align:center">
+          <div style="font-size:10px;color:var(--gray3);margin-bottom:3px">기획서 전달</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gray1)">즉시</div>
+          <div style="font-size:10px;color:var(--gray3);margin-top:2px">Pilot 병행</div>
+        </div>
+        <div style="background:var(--gray5);border-radius:10px;padding:.7rem .85rem;text-align:center">
+          <div style="font-size:10px;color:var(--gray3);margin-bottom:3px">개발 공수 협의</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gray1)">~1주</div>
+          <div style="font-size:10px;color:var(--gray3);margin-top:2px">SDK 연동 범위</div>
+        </div>
+        <div style="background:var(--gray5);border-radius:10px;padding:.7rem .85rem;text-align:center">
+          <div style="font-size:10px;color:var(--gray3);margin-bottom:3px">지면 개발 기간</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gray1)">2~3주</div>
+          <div style="font-size:10px;color:var(--gray3);margin-top:2px">앱별 순차 배포</div>
+        </div>
+        <div style="background:var(--green-lt);border-radius:10px;padding:.7rem .85rem;text-align:center">
+          <div style="font-size:10px;color:var(--green-dk);margin-bottom:3px">매출 발생 시점</div>
+          <div style="font-size:13px;font-weight:700;color:var(--green-dk)">+4~5주</div>
+          <div style="font-size:10px;color:var(--green-dk);margin-top:2px">배포 후 즉시</div>
+        </div>
+      </div>
+
+      <!-- UX 가이드 -->
+      <div style="font-size:12px;font-weight:700;color:var(--gray3);margin-bottom:.6rem">개발팀 전달 시 UX 가이드라인 (함께 첨부)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.85rem">
+        <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+          <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">✅ 해야 할 것</div>
+          <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+            <li>콘텐츠와 자연스럽게 섞이는 피드형 디자인</li>
+            <li>"광고" 라벨 명시 (앱스토어 정책 준수)</li>
+            <li>스크롤 멈춤 구간에 삽입 (강제 차단 아님)</li>
+            <li>Zeta SDK 연동 후 Fill Rate 모니터링 연결</li>
+          </ul>
+        </div>
+        <div style="background:var(--gray5);border-radius:10px;padding:.75rem .9rem">
+          <div style="font-size:11px;color:var(--gray3);margin-bottom:4px">❌ 피해야 할 것</div>
+          <ul style="font-size:12.5px;color:var(--gray2);line-height:1.7;padding-left:1rem">
+            <li>핵심 기능(알람 끄기 버튼 등) 위에 오버레이</li>
+            <li>동일 화면에 Native + Interstitial 동시 노출</li>
+            <li>전체화면 강제 차단형 배치</li>
+            <li>기존 Banner와 같은 화면에 중복 배치</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 설득 포인트 -->
+      <div style="background:var(--gray1);border-radius:12px;padding:1rem 1.2rem">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.4);margin-bottom:.6rem">개발팀 설득 핵심 포인트</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="background:rgba(255,255,255,.07);border-radius:8px;padding:.65rem .8rem">
+            <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:3px">ROI 명확화</div>
+            <div style="font-size:12.5px;color:#fff;line-height:1.5">개발 공수 2~3주 투입 대비 <strong style="color:#80D4A0">월 $156K</strong> 반복 수익 — 투자 회수 1개월 이내</div>
+          </div>
+          <div style="background:rgba(255,255,255,.07);border-radius:8px;padding:.65rem .8rem">
+            <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:3px">리스크 최소화</div>
+            <div style="font-size:12.5px;color:#fff;line-height:1.5">Pilot 20% 트래픽으로 먼저 검증. UX 훼손 시 <strong style="color:#80D4A0">즉시 비활성화</strong> 가능한 구조로 요청</div>
+          </div>
+          <div style="background:rgba(255,255,255,.07);border-radius:8px;padding:.65rem .8rem">
+            <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:3px">단계적 접근</div>
+            <div style="font-size:12.5px;color:#fff;line-height:1.5">AlarmPro 1개 지면 먼저 → 성과 확인 → PQ 확대 순으로 <strong style="color:#80D4A0">작게 시작</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+</div>
+</div>
+</div><!-- .page end -->
+
+<script>
+const G='#8B95A1', GRID='rgba(0,0,0,0.05)';
+const base=(yMin,yMax,yCb)=>({
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+  scales:{
+    x:{grid:{display:false},ticks:{color:G,font:{size:10},maxRotation:0}},
+    y:{min:yMin,max:yMax,grid:{color:GRID},ticks:{color:G,font:{size:10},callback:yCb}}
+  }
+});
+
+/* 1. Total Revenue 60d */
+const rev=[66943,70234,67624,68157,68248,65804,64968,66513,70247,68166,
+  70463,68301,65043,67105,65802,71930,67201,70117,66003,63295,
+  65593,67999,70363,67061,69949,66614,64726,65004,65997,70166,
+  66219,70869,65306,66181,64511,66825,70767,65549,68701,65583,
+  63891,63666,65686,67537,64723,68012,65116,62050,61463,62616,
+  65323,62298,64224,62894,59557,60280,60604,63451,59817,65060];
+const lbRev=rev.map((_,i)=>{
+  const map={0:'9/1',9:'9/10',19:'9/20',29:'9/30',39:'10/10',49:'10/20',59:'10/30'};
+  return map[i]||'';
+});
+new Chart(document.getElementById('c-rev-total'),{
+  type:'line',
+  data:{labels:lbRev,datasets:[
+    {label:'일매출',data:rev,borderColor:'#3182F6',borderWidth:2,pointRadius:0,fill:false,tension:.3},
+    {label:'Oct18 기준선',data:rev.map((_,i)=>i>=47?62280:null),borderColor:'#F04452',borderWidth:1.5,borderDash:[5,3],pointRadius:0,fill:false}
+  ]},
+  options:{...base(55000,74000,v=>'$'+(v/1000).toFixed(0)+'K'),
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:d=>'$'+Math.round(d.raw).toLocaleString()}}}}
+});
+
+/* 2. ARPDAU by app */
+new Chart(document.getElementById('c-arpdau'),{
+  type:'bar',
+  data:{
+    labels:['AlarmPro','PuzzleQuest','NewsBrief'],
+    datasets:[
+      {label:'DAU (천명)',data:[780,320,500],backgroundColor:'rgba(49,130,246,.25)',borderColor:'rgba(49,130,246,.6)',borderWidth:1,yAxisID:'y1'},
+      {label:'ARPDAU ($)',data:[0.039,0.073,0.029],type:'line',borderColor:'#F04452',borderWidth:2.5,pointRadius:7,pointBackgroundColor:'#F04452',fill:false,yAxisID:'y2'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:G,font:{size:11}}},
+      y1:{position:'left',min:0,max:1000,grid:{color:GRID},ticks:{color:'#3182F6',font:{size:10},callback:v=>v+'K'}},
+      y2:{position:'right',min:0,max:.10,grid:{display:false},ticks:{color:'#F04452',font:{size:10},callback:v=>'$'+v.toFixed(3)}}
+    }
+  }
+});
+
+/* 3. All 5 demands daily eCPM — AlarmPro Interstitial */
+(function(){
+  const alphaImp=[690247,707440,718845,708502,706033,653887,681024,710221,719132,761417,696351,743122,684699,723676,685323,680737,708241,704743,671545,656207,674152,699449,683877,680902,715084,676202,638720,647957,664503,659346,633062,672874,680581,718085,666637,699000,674282,665796,681720,699373,641036,665980,668035,702214,683257,680096,680605,682931,677170,701200,663073,675771,674504,692644,658689,669891,681308,669001,675670,709614];
+  const alphaRev=[5446,5694,5616,5710,5682,5252,5381,5745,5853,6058,5644,5921,5550,5730,5449,5457,5642,5600,5330,5209,5369,5736,5472,5483,5627,5488,5091,5183,5362,5241,5141,5404,5442,5715,5326,5620,5427,5207,5473,5557,5099,5361,5358,5596,5486,5418,5457,5440,5348,5650,5280,5309,5372,5452,5458,5302,5306,5294,5397,5654];
+  const betaImp=[593567,622672,627076,602234,626977,567697,585998,636273,602921,641901,581880,620799,584227,622331,588043,598844,595214,607041,577796,543025,574205,588787,574743,583764,591155,591249,553758,574124,573725,566831,553424,574093,580888,623829,542117,590829,577506,568828,576455,585187,537396,577240,575448,603390,578046,571438,582780,560475,582977,580724,586077,590655,578544,602503,575753,579017,594114,587222,584522,592728];
+  const betaRev=[6311,6501,6535,6329,6523,6045,6156,6629,6315,6746,6078,6432,6130,6735,6152,6240,6288,6408,5890,5738,5903,6228,5973,6085,6329,6222,5851,6115,6133,5974,5822,5963,5858,6296,5330,5704,5524,5320,5290,5318,4758,4993,4937,4995,4717,4515,4568,4306,4445,4322,4239,4214,4023,4261,3934,3893,3837,3734,3615,3650];
+  const gammaImp=[384786,405163,417673,393186,414201,383466,389744,408399,420982,430517,392260,428013,390688,409660,392818,392743,399803,389713,378135,361492,375942,386772,383817,397323,405255,391329,372387,378272,374539,384571,381421,380364,398807,404016,368131,389247,379823,373968,387900,401553,382259,379972,373757,399314,385659,375459,375249,385544,381366,399440,391652,391517,397329,392391,384157,387089,389213,387416,391469,395912];
+  const gammaRev=[2710,2850,2903,2747,2976,2741,2725,2829,2950,3026,2773,3042,2691,2843,2791,2731,2845,2751,2672,2596,2591,2770,2666,2796,2856,2734,2609,2618,2664,2776,2736,2571,2758,2865,2603,2721,2675,2593,2711,2791,2595,2696,2592,2768,2649,2630,2557,2679,2681,2813,2729,2743,2738,2775,2755,2663,2744,2741,2753,2790];
+  const deltaImp=[198346,200591,212382,196121,201608,190763,196381,205963,208727,220517,199592,210573,196698,205030,192912,196034,198587,197201,195304,187463,192579,196101,190873,197588,202471,198865,180512,188272,189917,188881,189716,191732,198962,202729,188692,190833,196138,192519,188210,195635,184144,192256,188927,199103,193279,192776,192784,183143,190735,196212,192542,196656,195387,197401,187343,193342,197323,191621,197188,188546];
+  const deltaRev=[1245,1234,1264,1183,1201,1153,1189,1240,1256,1319,1179,1255,1178,1221,1151,1196,1194,1165,1171,1125,1160,1189,1159,1189,1212,1182,1081,1127,1169,1144,1146,1173,1204,1217,1127,1138,1190,1181,1131,1162,1131,1163,1131,1198,1147,1154,1153,1090,1145,1189,1161,1172,1176,1185,1112,1197,1185,1134,1198,1135];
+  const epsImp=[99263,104051,106275,98476,98654,97860,97702,102819,105189,106759,99143,104900,97222,105547,100122,98122,100170,99588,96986,91385,94462,99130,96427,100982,97747,96224,91398,97405,93151,94164,94218,95207,99663,103488,92941,98710,98435,94538,97274,98522,90675,95520,95500,100626,94064,98413,93437,95584,94444,96113,94468,99044,97082,96265,96245,95408,98332,94179,97289,96440];
+  const epsRev=[502,517,537,494,489,493,487,509,523,536,494,529,483,524,507,493,503,497,494,451,473,498,488,502,485,484,465,478,466,475,466,479,493,512,474,495,502,464,494,493,451,475,481,502,464,487,458,483,476,474,464,503,481,477,479,483,496,466,487,481];
+
+  const e=a=>a.map((v,i)=>([a[i],v]));
+  const ecpm=(imp,rev)=>imp.map((v,i)=>rev[i]/v*1000);
+
+  const dates=[];
+  for(let m=9;m<=10;m++){const days=m===9?30:30;for(let d=1;d<=days;d++)dates.push(m+'/'+d);}
+  const sparse=dates.map((d,i)=>{
+    const key=['9/1','9/8','9/15','9/22','9/29','10/6','10/13','10/20','10/27','10/30'];
+    return key.includes(d)?d:'';
+  });
+
+  new Chart(document.getElementById('c-all-demands'),{
+    type:'line',
+    data:{labels:sparse,datasets:[
+      {label:'Beta',data:ecpm(betaImp,betaRev),borderColor:'#4285F4',borderWidth:2.5,pointRadius:0,fill:false,tension:.3,order:1},
+      {label:'Alpha',data:ecpm(alphaImp,alphaRev),borderColor:'#FF6D00',borderWidth:1.5,pointRadius:0,fill:false,tension:.3,order:2},
+      {label:'Gamma',data:ecpm(gammaImp,gammaRev),borderColor:'#9C27B0',borderWidth:1.5,pointRadius:0,fill:false,tension:.3,order:3},
+      {label:'Delta',data:ecpm(deltaImp,deltaRev),borderColor:'#8BC34A',borderWidth:1.5,pointRadius:0,fill:false,tension:.3,order:4},
+      {label:'Epsilon',data:ecpm(epsImp,epsRev),borderColor:'#00BCD4',borderWidth:1.5,pointRadius:0,fill:false,tension:.3,order:5}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:d=>d.dataset.label+': $'+d.raw.toFixed(2)}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#8B95A1',font:{size:10},maxRotation:0}},
+        y:{min:0,max:12,grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#8B95A1',font:{size:10},callback:v=>v===0?'':v,stepSize:2}}
+      }
+    }
+  });
+})();
+
+/* beta weekly bar */
+const weeks=['W1\n9/1','W2\n9/8','W3\n9/15','W4\n9/22','W5\n9/29','W6\n10/6','W7\n10/13','W8\n10/20','W9\n10/27'];
+const betaE=[10.51,10.50,10.43,10.55,10.31,9.19,8.01,7.06,6.29];
+const alphaE=[7.97,8.10,8.05,8.18,8.02,7.95,8.03,7.98,7.90];
+new Chart(document.getElementById('c-beta-w'),{
+  type:'bar',
+  data:{labels:weeks,datasets:[
+    {label:'Beta eCPM',data:betaE,backgroundColor:betaE.map((_,i)=>i>=5?'#F04452':'#D1D6DB'),borderWidth:0,order:2},
+    {label:'Alpha',data:alphaE,type:'line',borderColor:'#8B95A1',borderWidth:1.5,borderDash:[4,3],pointRadius:0,fill:false,order:1}
+  ]},
+  options:{...base(0,13,v=>'$'+v.toFixed(0)),
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>'$'+d.raw.toFixed(2)}}}}
+});
+
+/* 4. PQ DAU vs Revenue decoupling */
+const pqLb=['9/1','9/8','9/15','9/22','9/29','10/6','10/13','10/20','10/27','10/30'];
+const pqDau=[297,309,289,310,306,303,312,316,318,324];
+const pqRev=[22.5,22.8,22.2,22.9,22.4,22.0,21.8,21.2,21.0,20.8];
+new Chart(document.getElementById('c-pq-decouple'),{
+  type:'bar',
+  data:{labels:pqLb,datasets:[
+    {label:'DAU (천명)',data:pqDau,backgroundColor:'rgba(53,130,246,.2)',borderColor:'rgba(53,130,246,.45)',borderWidth:1,yAxisID:'y1'},
+    {label:'일매출 ($K)',data:pqRev,type:'line',borderColor:'#F04452',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#F04452',fill:false,tension:.2,yAxisID:'y2'}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:G,font:{size:10}}},
+      y1:{position:'left',min:250,max:365,grid:{color:GRID},ticks:{color:'#3182F6',font:{size:10},callback:v=>v+'K'}},
+      y2:{position:'right',min:18,max:25,grid:{display:false},ticks:{color:'#F04452',font:{size:10},callback:v=>'$'+v+'K'}}
+    }
+  }
+});
+
+/* 5. PQ Imp/DAU */
+const pqI=[5.99,5.97,5.93,5.97,5.88,5.58,5.52,5.16,5.07,5.05];
+new Chart(document.getElementById('c-pq-ipdau'),{
+  type:'bar',
+  data:{labels:pqLb,datasets:[
+    {label:'DAU (천명)',data:pqDau,backgroundColor:'rgba(53,130,246,.18)',borderColor:'rgba(53,130,246,.4)',borderWidth:1,yAxisID:'y1'},
+    {label:'Imp/DAU',data:pqI,type:'line',borderColor:'#F04452',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#F04452',fill:false,tension:.25,yAxisID:'y2'}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:d=>d.dataset.label+': '+d.raw.toFixed(d.dataset.label==='Imp/DAU'?2:0)+(d.dataset.label==='DAU (천명)'?'K':'')}}},
+    scales:{
+      x:{grid:{display:false},ticks:{color:G,font:{size:10}}},
+      y1:{position:'left',min:250,max:365,grid:{color:GRID},ticks:{color:'#3182F6',font:{size:10},callback:v=>v+'K'}},
+      y2:{position:'right',min:4.5,max:6.5,grid:{display:false},ticks:{color:'#F04452',font:{size:10},callback:v=>v.toFixed(1)}}
+    }
+  }
+});
+
+/* Fill Rate by demand */
+new Chart(document.getElementById('c-fillrate'),{
+  type:'bar',
+  data:{
+    labels:['Alpha','Beta','Gamma','Zeta','Delta','Epsilon'],
+    datasets:[{
+      label:'Fill Rate (%)',
+      data:[92.1,91.3,91.5,91.7,86.1,86.2],
+      backgroundColor:['#4ECDC4','#4ECDC4','#4ECDC4','#4ECDC4','#FF6B9D','#FF6B9D'],
+      borderWidth:0
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{label:d=>d.raw.toFixed(1)+'%'}},
+      annotation:{annotations:{line90:{type:'line',xMin:90,xMax:90,borderColor:'#888780',borderWidth:1.5,borderDash:[5,3]}}}
+    },
+    scales:{
+      x:{min:80,max:100,grid:{color:GRID},ticks:{color:G,font:{size:10},callback:v=>v+'%'}},
+      y:{grid:{display:false},ticks:{color:G,font:{size:11}}}
+    }
+  }
+});
+
+/* NewsBrief DAU by day of week */
+const dowLabels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const nbDauDow=[499599,502856,502485,493515,504716,426114,425343];
+const nbRevDow=[13364,16549,13352,16278,13314,11379,11226];
+const dowBgDau=dowLabels.map((_,i)=>i>=5?'#FF6B9D':'#4ECDC4');
+const dowBgRev=dowLabels.map((_,i)=>{
+  if(i>=5) return '#FF6B9D';
+  if(i===1||i===3) return '#4ECDC4';
+  return '#FF9EBA';
+});
+
+new Chart(document.getElementById('c-nb-dau-dow'),{
+  type:'bar',
+  data:{labels:dowLabels,datasets:[{label:'DAU',data:nbDauDow,backgroundColor:dowBgDau,borderWidth:0}]},
+  options:{...base(300000,550000,v=>(v/1000).toFixed(0)+'K'),
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>d.raw.toLocaleString()}}}}
+});
+
+new Chart(document.getElementById('c-nb-rev-dow'),{
+  type:'bar',
+  data:{labels:dowLabels,datasets:[{label:'매출 ($)',data:nbRevDow,backgroundColor:dowBgRev,borderWidth:0}]},
+  options:{...base(8000,18000,v=>'$'+(v/1000).toFixed(0)+'K'),
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>'$'+d.raw.toLocaleString()}}}}
+});
+
+/* 6. Native eCPM comparison */
+new Chart(document.getElementById('c-native-ecpm'),{
+  type:'bar',
+  data:{
+    labels:['Alpha Native','Beta Native','Zeta\n평균 (가중)','Zeta\n고단가일'],
+    datasets:[{label:'eCPM ($)',data:[4.00,3.99,12.46,23.33],backgroundColor:['#D1D6DB','#D1D6DB','#00B257','#065530'],borderWidth:0}]
+  },
+  options:{...base(0,27,v=>'$'+v),
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>'$'+d.raw.toFixed(2)}}}}
+});
+
+/* 7. Native expansion potential */
+new Chart(document.getElementById('c-native-potential'),{
+  type:'bar',
+  data:{
+    labels:['NewsBrief\n현재','AlarmPro\n잠재 (월)','PuzzleQuest\n잠재 (월)'],
+    datasets:[{label:'월 매출',data:[28,110,45],backgroundColor:['#D1D6DB','#00B257','#97C459'],borderWidth:0}]
+  },
+  options:{...base(0,130,v=>'$'+v+'K'),
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:d=>'$'+d.raw+'K/월'}}}}
+});
+</script>
+</body>
+</html>
